@@ -19,8 +19,8 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var outsideLink: OutsideLink?
     var onSwitch: ((SiteLink) -> Void)?
     private var retryAddress: URL
-    private var canRestorePreviousDocument = false
-    var backAvailable: Bool { canGoBack || (failure != nil && canRestorePreviousDocument) }
+    private var hasDocument = false
+    var backAvailable: Bool { canGoBack || (failure != nil && hasDocument) }
 
     init(site: Site) throws {
         self.site = site
@@ -46,7 +46,7 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func back() {
-        if failure != nil && canRestorePreviousDocument {
+        if failure != nil && hasDocument {
             failure = nil
         } else if canGoBack {
             page.goBack()
@@ -82,20 +82,26 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
         failure = nil
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        // Until commit, Back can uncover the previous document on a failed load.
+        hasDocument = false
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        hasDocument = true
         failure = nil
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
                  withError error: Error) {
-        showError(error, previousDocumentIntact: page.url != nil)
+        showError(error)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         showError(error)
     }
 
-    private func showError(_ error: Error, previousDocumentIntact: Bool = false) {
+    private func showError(_ error: Error) {
         let detail = error as NSError
         if detail.domain == NSURLErrorDomain && detail.code == NSURLErrorCancelled { return }
         // WebKit signals a policy hand-off (for instance, opening Safari) as 102.
@@ -104,13 +110,12 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
            PageRoute(failed, in: site) == .inside {
             retryAddress = failed
         }
-        canRestorePreviousDocument = previousDocumentIntact
         failure = detail.localizedDescription
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         retryAddress = address
-        canRestorePreviousDocument = false
+        hasDocument = false
         failure = "iOS closed this page to free up memory."
     }
 }

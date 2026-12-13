@@ -28,7 +28,11 @@ final class WebViewTests: XCTestCase {
         XCTAssertNotNil(session.failure)
         session.back()
         XCTAssertTrue(session.failure != nil || session.page.isLoading)
-        session.page.stopLoading()
+        session.webView(session.page, didStartProvisionalNavigation: nil)
+        session.webView(session.page, didFailProvisionalNavigation: nil,
+                        withError: URLError(.notConnectedToInternet))
+        session.back()
+        XCTAssertNotNil(session.failure, "A failed retry cannot restore the terminated page")
     }
 
     private func load(_ html: String, on page: WKWebView, site: Site) async {
