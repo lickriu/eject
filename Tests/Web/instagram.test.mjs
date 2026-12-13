@@ -81,7 +81,7 @@ test('shared clip plays, upward gestures are contained and comments can scroll',
   assert.equal(await swipe(page, '#overlay', 80), false);
   assert.equal(await swipe(page, '#comments', -80), false);
   assert.equal(await swipe(page, '#input', -80), false);
-  await page.evaluate(() => history.pushState({}, '', '/reel/Another/'));
+  await page.evaluate(() => history.pushState({}, '', '/reel/AbC-1/'));
   assert.equal(await swipe(page, '#overlay', -80), true);
 });
 
@@ -126,4 +126,22 @@ test('an ordinary video with a Reel mentioned in its caption stays visible', asy
     </article>
     <article id="reel"><a href="/reel/Dog/"><video></video></a></article>`);
   await check(page, ['reel'], ['video']);
+});
+
+test('an inline portrait attachment cannot trap a person in a DM conversation', async t => {
+  const page = await withPage(t, site + '/direct/t/1/', `
+    <section style="overflow-y:auto;height:100vh">
+      <video style="height:90vh;width:90vw"></video>
+      <div id="conversation" style="height:100vh">Other messages</div>
+    </section>`);
+  assert.equal(await swipe(page, '#conversation', -90), false);
+});
+
+test('a viewer cannot advance to a second Reel using a route change', async t => {
+  const page = await withPage(t, site + '/reel/OnlyOne/', player);
+  await page.evaluate(() => history.replaceState(null, '', '/reels/Another/'));
+  await page.waitForURL(site + '/reel/OnlyOne/', { timeout: 2000 });
+  await page.evaluate(() => history.pushState(null, '', '/direct/inbox/'));
+  await page.evaluate(() => history.pushState(null, '', '/reels/Another/'));
+  assert.equal(new URL(page.url()).pathname, '/reels/Another/');
 });
