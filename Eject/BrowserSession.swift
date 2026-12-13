@@ -15,6 +15,7 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
     @Published private(set) var progress = 0.0
+    @Published private(set) var desktopSignIn = false
     @Published private(set) var failure: String?
     @Published var outsideLink: OutsideLink?
     var onSwitch: ((SiteLink) -> Void)?
@@ -36,13 +37,25 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func visit(_ url: URL) {
+        desktopSignIn = false
+        load(url)
+    }
+
+    func startInstagramDesktopSignIn() {
+        guard site == .instagram else { return }
+        desktopSignIn = true
+        // Start on Instagram's login page. Never replay a verification URL or POST.
+        load(site.home.appendingPathComponent("accounts/login", isDirectory: true))
+    }
+
+    private func load(_ url: URL) {
         failure = nil
         retryAddress = url
         page.load(URLRequest(url: url))
     }
 
     func retry() {
-        visit(retryAddress)
+        load(retryAddress)
     }
 
     func back() {
@@ -54,27 +67,29 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                 preferences: WKWebpagePreferences,
+                 decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
         guard action.targetFrame?.isMainFrame != false, let url = action.request.url else {
-            decisionHandler(.allow)
+            decisionHandler(.allow, preferences)
             return
         }
         switch PageRoute(url, in: site) {
         case .inside:
             if action.targetFrame == nil {
-                decisionHandler(.cancel)
+                decisionHandler(.cancel, preferences)
                 page.load(action.request)
             } else {
-                decisionHandler(.allow)
+                if desktopSignIn { preferences.preferredContentMode = .desktop }
+                decisionHandler(.allow, preferences)
             }
         case .switchSite:
-            decisionHandler(.cancel)
+            decisionHandler(.cancel, preferences)
             if let link = SiteLink(url.absoluteString) { onSwitch?(link) }
         case .outside:
-            decisionHandler(.cancel)
+            decisionHandler(.cancel, preferences)
             if page.window != nil { outsideLink = OutsideLink(url: url) }
         case .blocked:
-            decisionHandler(.cancel)
+            decisionHandler(.cancel, preferences)
         }
     }
 

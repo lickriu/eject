@@ -81,7 +81,7 @@ private struct ServiceCard: View {
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(site.title).font(.title.bold()).tracking(-0.8)
-                        Text(youtube ? "Shorts hidden" : workspace.usesInstagramPasskeys ? "Passkey mode" : "Reels hidden")
+                        Text(youtube ? "Shorts hidden" : "Reels hidden")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.primary.opacity(dark ? 0.72 : 0.64))
                     }

@@ -13,10 +13,13 @@ struct BrowserView: View {
         VStack(spacing: 0) {
             toolbar
 
-            if session.site.needsSignInHelp(at: session.address) {
-                Button { workspace.sheet = .safari } label: {
-                    Label(session.site == .instagram ? "Sign in with a passkey" : "Passkey or sign-in trouble?",
-                          systemImage: "person.badge.key")
+            if session.desktopSignIn || session.site.needsSignInHelp(at: session.address) {
+                Button {
+                    if session.desktopSignIn { session.visit(session.site.home) }
+                    else { workspace.sheet = .signIn }
+                } label: {
+                    Label(session.desktopSignIn ? "Return to mobile Instagram" : "Passkey or sign-in trouble?",
+                          systemImage: session.desktopSignIn ? "iphone" : "person.badge.key")
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Color.eject.opacity(0.07))
@@ -94,7 +97,7 @@ struct BrowserView: View {
                     }
                 }
                 Button("Open a link", systemImage: "link") { workspace.sheet = .link }
-                Button("Passkeys & sign-in help", systemImage: "person.badge.key") { workspace.sheet = .safari }
+                Button("Passkeys & sign-in help", systemImage: "person.badge.key") { workspace.sheet = .signIn }
                 Button("Settings", systemImage: "gearshape") { workspace.sheet = .settings }
             } label: {
                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
@@ -136,7 +139,6 @@ private struct EmbeddedPage: UIViewRepresentable {
 struct InstagramPasskeyBrowser: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
-    let address: URL
     private enum FilterState: Equatable {
         case checking, setup(String?), ready
     }
@@ -146,7 +148,7 @@ struct InstagramPasskeyBrowser: View {
         Group {
             switch filter {
             case .ready:
-                ExternalBrowser(address: address).ignoresSafeArea()
+                ExternalBrowser(address: Site.instagram.home).ignoresSafeArea()
             case .setup(let message):
                 setup(message)
             case .checking:
@@ -172,7 +174,7 @@ struct InstagramPasskeyBrowser: View {
                     Label("Turn on Eject — Content Blocker, then return here.", systemImage: "2.circle.fill")
                     ExtensionSettingsButton(suffix: ".reels")
                 } header: {
-                    Text("Hide Reels in passkey mode")
+                    Text("Hide Reels in the Safari view")
                 } footer: {
                     Text("This filter also hides the Reels tab in Safari. It can’t read your pages or stop swipes between clips.")
                 }

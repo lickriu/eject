@@ -47,7 +47,7 @@ struct SettingsView: View {
                     }
                     .disabled(workspace.isClearing || cleared)
                 } footer: {
-                    Text("Clears all sites opened inside Eject, including passkey mode and external links. Your logins in the Safari app stay separate.")
+                    Text("Clears all sites opened inside Eject, including the Safari view and external links. Your logins in the Safari app stay separate.")
                 }
             }
             .navigationTitle("Settings")
@@ -73,35 +73,56 @@ private struct InstagramPasskeySection: View {
 
     var body: some View {
         Section {
-            if workspace.usesInstagramPasskeys {
-                Button("Turn off passkey mode") { workspace.setInstagramPasskeys(false) }
-            } else {
-                Button("Use Instagram passkeys", systemImage: "person.badge.key") {
-                    workspace.setInstagramPasskeys(true)
-                }
+            Button("Open Instagram in Safari view", systemImage: "safari") {
+                workspace.openInstagramInSafariOnce()
             }
+            .disabled(workspace.isClearing)
         } header: {
-            Text("Instagram")
+            Text("Instagram passkeys")
         } footer: {
-            if workspace.usesInstagramPasskeys {
-                Text("Instagram opens in Apple’s Safari view inside Eject. Turning this off returns to the standard view and its separate login.")
-            } else {
-                Text("Start a new sign-in in Apple’s Safari view inside Eject. Instagram will keep opening there. The content blocker hides the Reels tab but can’t stop swipes between clips.")
-            }
+            Text("Use a passkey in Apple’s Safari view for this visit. Its login stays separate from Eject. The content blocker can hide the Reels tab but can’t stop swipes between clips.")
         }
     }
 }
 
-struct SafariGuide: View {
+struct SignInGuide: View {
     let site: Site?
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var workspace: Workspace
+
     var body: some View {
         NavigationStack {
-            SafariInstructions(site: site)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            Group {
+                if site == .instagram {
+                    instagramHelp
+                } else {
+                    SafariInstructions(site: site)
                 }
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
         }
+    }
+
+    private var instagramHelp: some View {
+        List {
+            Section("Stay in Eject") {
+                Text("If Instagram offers a login request, approve only the request you just made on a device where you’re signed in. Come back here without reloading.")
+                Text("If “Try another way” returns to the password screen, Instagram may still require a passkey. Eject’s browser can’t use Instagram passkeys.")
+            }
+            Section {
+                Button("Try desktop sign-in", systemImage: "desktopcomputer") {
+                    workspace.active?.startInstagramDesktopSignIn()
+                    dismiss()
+                }
+            } footer: {
+                Text("Starts a new sign-in in this tab. Instagram’s desktop page may offer Facebook login for linked accounts. After signing in, tap Return to mobile Instagram.")
+            }
+            InstagramPasskeySection()
+        }
+        .navigationTitle("Instagram sign-in")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -111,7 +132,6 @@ private struct SafariInstructions: View {
 
     var body: some View {
         List {
-            if site == .instagram { InstagramPasskeySection() }
             if let site {
                 Section("Other sign-in options") {
                     Text("To keep the standard view, choose “Try another way” on the sign-in page and use a method you already set up.")

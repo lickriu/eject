@@ -5,50 +5,42 @@ import WebKit
 @MainActor
 final class Workspace: ObservableObject {
     enum Panel: String, Identifiable {
-        case settings, link, safari
+        case settings, link, signIn
         var id: Self { self }
     }
 
     @Published var sheet: Panel?
-    @Published var instagramPage: OutsideLink?
-    @Published private(set) var usesInstagramPasskeys: Bool
+    @Published var showsInstagramSafari = false
     @Published private(set) var active: BrowserSession?
     @Published var missingFilter = false
     @Published private(set) var isClearing = false
     private var sessions: [Site: BrowserSession] = [:]
-    private var pendingInstagramPage: OutsideLink?
-    private let defaults: UserDefaults
+    private var pendingInstagramSafari = false
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        usesInstagramPasskeys = defaults.bool(forKey: "instagramPasskeys")
-    }
-
-    func setInstagramPasskeys(_ enabled: Bool) {
-        usesInstagramPasskeys = enabled
-        defaults.set(enabled, forKey: "instagramPasskeys")
-        if enabled {
-            // Start fresh. A challenge URL belongs to the original WebKit session.
-            sessions[.instagram]?.page.stopLoading()
-            sessions[.instagram] = nil
-            select(.instagram)
-        } else {
-            instagramPage = nil
-            pendingInstagramPage = nil
-        }
+    // Only an explicit tap in Settings or sign-in help can open Safari.
+    // Keep the current Eject page and any unfinished login intact.
+    func openInstagramInSafariOnce() {
+        guard !isClearing, sheet == .settings || sheet == .signIn else { return }
+        active?.page.pauseAllMediaPlayback(completionHandler: nil)
+        pendingInstagramSafari = true
+        sheet = nil
     }
 
     func sheetDidDismiss() {
-        guard let pendingInstagramPage else { return }
-        instagramPage = pendingInstagramPage
-        self.pendingInstagramPage = nil
+        guard pendingInstagramSafari else { return }
+        pendingInstagramSafari = false
+        showsInstagramSafari = true
+    }
+
+    private func dismissPanels() {
+        pendingInstagramSafari = false
+        showsInstagramSafari = false
+        sheet = nil
     }
 
     func select(_ destination: Destination) {
         guard let site = destination.site else {
-            sheet = nil
-            instagramPage = nil
-            pendingInstagramPage = nil
+            dismissPanels()
             active?.page.pauseAllMediaPlayback(completionHandler: nil)
             active = nil
             return
@@ -62,18 +54,7 @@ final class Workspace: ObservableObject {
 
     private func show(_ site: Site, address: URL?) {
         guard !isClearing else { return }
-        pendingInstagramPage = nil
-        defer { sheet = nil }
-        if site == .instagram && usesInstagramPasskeys {
-            active?.page.pauseAllMediaPlayback(completionHandler: nil)
-            active = nil
-            let link = OutsideLink(url: Site.instagram.passkeyDestination(address))
-            // Wait for Settings, sign-in help or the link sheet to finish dismissing.
-            if sheet == nil { instagramPage = link }
-            else { pendingInstagramPage = link }
-            return
-        }
-        instagramPage = nil
+        dismissPanels()
         do {
             let session = try sessions[site] ?? BrowserSession(site: site)
             if sessions[site] == nil {

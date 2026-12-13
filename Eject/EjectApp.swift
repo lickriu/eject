@@ -42,11 +42,11 @@ struct EjectRoot: View {
             switch panel {
             case .settings: SettingsView(startPage: $startPage)
             case .link: LinkView()
-            case .safari: SafariGuide(site: workspace.active?.site)
+            case .signIn: SignInGuide(site: workspace.active?.site)
             }
         }
-        .fullScreenCover(item: $workspace.instagramPage) { link in
-            InstagramPasskeyBrowser(address: link.url)
+        .fullScreenCover(isPresented: $workspace.showsInstagramSafari) {
+            InstagramPasskeyBrowser()
         }
         .environmentObject(workspace)
         .tint(.eject)

@@ -5,6 +5,24 @@ import XCTest
 
 @MainActor
 final class WebViewTests: XCTestCase {
+    func testDesktopSignInUsesTheExistingPageOnlyUntilReturningToMobile() async throws {
+        let session = try BrowserSession(site: .instagram)
+        let page = session.page
+        session.startInstagramDesktopSignIn()
+        page.stopLoading()
+        XCTAssertTrue(session.desktopSignIn)
+        XCTAssertTrue(session.page === page)
+        session.visit(Site.instagram.home)
+        page.stopLoading()
+        XCTAssertFalse(session.desktopSignIn)
+        XCTAssertTrue(session.page === page)
+
+        let youtube = try BrowserSession(site: .youtube)
+        youtube.startInstagramDesktopSignIn()
+        XCTAssertFalse(youtube.desktopSignIn)
+        XCTAssertNil(youtube.page.url)
+    }
+
     func testPasskeyBlockerHidesReelsWithoutRemovingSignInOrSharedLinks() async throws {
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         let blocker = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("EjectReels.appex")))

@@ -2,6 +2,17 @@ import XCTest
 @testable import Eject
 
 final class NavigationTests: XCTestCase {
+    func testInstagramSignInAndOptionalFacebookLoginStayInEject() throws {
+        for host in ["www.instagram.com", "accountscenter.instagram.com", "www.facebook.com", "m.facebook.com"] {
+            let url = try XCTUnwrap(URL(string: "https://\(host)/accounts/login/"))
+            XCTAssertEqual(PageRoute(url, in: .instagram), .inside)
+        }
+        for host in ["www.facebook.com.example.org", "www.facebook.com:444", "instagram.com.example.org"] {
+            let url = try XCTUnwrap(URL(string: "https://\(host)/"))
+            XCTAssertEqual(PageRoute(url, in: .instagram), .outside)
+        }
+    }
+
     func testInstagramOffersPasskeyHelpOnlyDuringSignIn() {
         for path in ["/accounts/login/?next=/", "/challenge/abc/", "/accounts/two_factor_authentication"] {
             XCTAssertTrue(Site.instagram.needsSignInHelp(at: URL(string: "https://www.instagram.com" + path)!))
