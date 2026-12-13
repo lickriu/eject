@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Eject",
+  "version": "1.0",
+  "description": "Hide Shorts and Reels on YouTube and Instagram.",
+  "icons": { "128": "icon.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://youtube.com/*", "https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["youtube.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://instagram.com/*", "https://www.instagram.com/*", "https://m.instagram.com/*"],
+      "js": ["instagram.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

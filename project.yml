@@ -16,6 +16,9 @@ targets:
   Eject:
     type: application
     platform: iOS
+    dependencies:
+      - target: EjectSafari
+        embed: true
     sources:
       - Eject
       - path: Filters
@@ -43,6 +46,27 @@ targets:
         NSCameraUsageDescription: Take photos or video to share on Instagram or YouTube.
         NSMicrophoneUsageDescription: Record audio for messages and videos you choose to share.
         NSPhotoLibraryUsageDescription: Choose photos and videos to share on Instagram or YouTube.
+  EjectSafari:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Safari
+      - path: Filters
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EJECT_IDENTIFIER).safari
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Safari/Info.plist
+      properties:
+        CFBundleDisplayName: Eject
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
   EjectTests:
     type: bundle.unit-test
     platform: iOS
