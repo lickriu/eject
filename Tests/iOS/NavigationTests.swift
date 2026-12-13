@@ -2,6 +2,16 @@ import XCTest
 @testable import Eject
 
 final class NavigationTests: XCTestCase {
+    func testInstagramOffersPasskeyHelpOnlyDuringSignIn() {
+        for path in ["/accounts/login/?next=/", "/challenge/abc/", "/accounts/two_factor_authentication"] {
+            XCTAssertTrue(Site.instagram.needsSignInHelp(at: URL(string: "https://www.instagram.com" + path)!))
+        }
+        for url in ["https://www.instagram.com/direct/inbox/", "https://example.org/challenge/",
+                    "https://www.instagram.com/p/abc/?next=/accounts/login/"] {
+            XCTAssertFalse(Site.instagram.needsSignInHelp(at: URL(string: url)!))
+        }
+    }
+
     func testOnlyServiceAndItsSignInFlowStayInThePage() {
         func route(_ text: String) -> PageRoute {
             PageRoute(URL(string: text)!, in: .youtube)

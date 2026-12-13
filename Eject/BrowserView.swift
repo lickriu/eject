@@ -3,6 +3,7 @@ import SwiftUI
 import WebKit
 
 struct BrowserView: View {
+    @Environment(\.colorScheme) private var scheme
     @EnvironmentObject private var workspace: Workspace
     @ObservedObject var session: BrowserSession
     @Binding var sheet: EjectRoot.Panel?
@@ -13,9 +14,9 @@ struct BrowserView: View {
         VStack(spacing: 0) {
             toolbar
 
-            if session.address.host == "accounts.google.com" {
+            if session.site.needsSignInHelp(at: session.address) {
                 Button { sheet = .safari } label: {
-                    Label("Trouble signing in? Use Eject in Safari", systemImage: "safari")
+                    Label("Passkey or sign-in trouble?", systemImage: "safari")
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Color.eject.opacity(0.07))
@@ -23,6 +24,8 @@ struct BrowserView: View {
             }
 
             EmbeddedPage(page: session.page)
+                // Extend only the background. Web controls stay above the home indicator.
+                .background(bottomColor.ignoresSafeArea(.container, edges: .bottom))
                 .overlay {
                     if let message = session.failure {
                         recovery(message)
@@ -32,6 +35,13 @@ struct BrowserView: View {
         .sheet(item: $session.outsideLink) { link in
             ExternalBrowser(address: link.url).ignoresSafeArea()
         }
+    }
+
+    private var bottomColor: Color {
+        guard session.site == .youtube, isSite, session.failure == nil else {
+            return Color(uiColor: .systemBackground)
+        }
+        return scheme == .dark ? Color(white: 16.0 / 255.0) : .white
     }
 
     private var toolbar: some View {
@@ -84,7 +94,7 @@ struct BrowserView: View {
                     }
                 }
                 Button("Open a link", systemImage: "link") { sheet = .link }
-                Button("Use in Safari", systemImage: "safari") { sheet = .safari }
+                Button("Sign-in help & Safari", systemImage: "safari") { sheet = .safari }
                 Button("Settings", systemImage: "gearshape") { sheet = .settings }
             } label: {
                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)

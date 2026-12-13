@@ -27,7 +27,7 @@ struct SettingsView: View {
                         Label("Use in Safari", systemImage: "safari")
                     }
                 } footer: {
-                    Text("Use the same filters with your Safari logins. This also helps if Google won’t let you sign in here.")
+                    Text("Use the same filters with your Safari logins. Use Safari if Instagram or Google requires a passkey.")
                 }
                 Section("How it works") {
                     Text("Eject hides Shorts and Reels on the mobile websites. A clip someone sends you can still open on its own.")
@@ -68,10 +68,11 @@ struct SettingsView: View {
 }
 
 struct SafariGuide: View {
+    let site: Site?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            SafariInstructions()
+            SafariInstructions(site: site)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
@@ -80,11 +81,25 @@ struct SafariGuide: View {
 }
 
 private struct SafariInstructions: View {
+    var site: Site? = nil
     @State private var openFailed = false
     @State private var copied: Site?
 
     var body: some View {
         List {
+            if let site {
+                Section("Sign in to \(site.title)") {
+                    Text("If you see “Try another way”, choose a verification method you already set up to stay in Eject.")
+                    Text("Passkey required? Enable the Safari extension below, then sign in again in Safari. You’ll keep browsing there with the same filters.")
+                    Button {
+                        UIPasteboard.general.string = site.home.absoluteString
+                        copied = site
+                    } label: {
+                        Label(copied == site ? "Address copied" : "Copy \(site.host) for Safari",
+                              systemImage: copied == site ? "checkmark" : "doc.on.doc")
+                    }
+                }
+            }
             Section {
                 Label("In Settings, go to Apps → Safari → Extensions → Eject. On iOS 17, Safari is directly under Settings.", systemImage: "1.circle.fill")
                 Label("Turn on Eject. Set each YouTube and Instagram entry to Allow, including m.youtube.com.", systemImage: "2.circle.fill")
@@ -104,27 +119,29 @@ private struct SafariInstructions: View {
                 if openFailed { Text("Open Settings manually and follow the steps above.") }
             }
             #endif
-            Section {
-                ForEach(Site.allCases) { site in
-                    Button {
-                        UIPasteboard.general.string = site.home.absoluteString
-                        copied = site
-                    } label: {
-                        HStack {
-                            Text(site.host).foregroundStyle(.primary)
-                            Spacer()
-                            Image(systemName: copied == site ? "checkmark" : "doc.on.doc")
+            if site == nil {
+                Section {
+                    ForEach(Site.allCases) { site in
+                        Button {
+                            UIPasteboard.general.string = site.home.absoluteString
+                            copied = site
+                        } label: {
+                            HStack {
+                                Text(site.host).foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: copied == site ? "checkmark" : "doc.on.doc")
+                            }
                         }
+                        .accessibilityLabel(copied == site ? "Copied \(site.host)" : "Copy \(site.host)")
                     }
-                    .accessibilityLabel(copied == site ? "Copied \(site.host)" : "Copy \(site.host)")
+                } header: {
+                    Text("Copy a website address")
+                } footer: {
+                    Text("Paste the address in Safari to avoid opening the official app.")
                 }
-            } header: {
-                Text("Copy a website address")
-            } footer: {
-                Text("Paste the address in Safari to avoid opening the official app.")
             }
         }
-        .navigationTitle("Use in Safari")
+        .navigationTitle(site == nil ? "Use in Safari" : "Sign-in help")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

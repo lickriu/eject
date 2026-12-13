@@ -50,7 +50,7 @@ struct EjectRoot: View {
             switch panel {
             case .settings: SettingsView(startPage: $startPage)
             case .link: LinkView()
-            case .safari: SafariGuide()
+            case .safari: SafariGuide(site: workspace.active?.site)
             }
         }
         .environmentObject(workspace)

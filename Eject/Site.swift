@@ -7,6 +7,15 @@ enum Site: String, CaseIterable, Identifiable {
     var host: String { self == .youtube ? "m.youtube.com" : "www.instagram.com" }
     var home: URL { URL(string: "https://\(host)/")! }
 
+    func needsSignInHelp(at url: URL) -> Bool {
+        if self == .youtube { return url.host == "accounts.google.com" }
+        guard Site.matching(url) == .instagram else { return false }
+        let path = url.path.lowercased() + "/"
+        return ["/accounts/login/", "/accounts/two_factor_authentication/", "/challenge/",
+                "/checkpoint/", "/auth_platform/", "/accounts/onetap/", "/accounts/passkey/"]
+            .contains { path.hasPrefix($0) }
+    }
+
     static func matching(_ url: URL) -> Site? {
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,
               url.port == nil || url.port == 443 else { return nil }
