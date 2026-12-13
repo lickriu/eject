@@ -1,0 +1,10 @@
+{
+  "name": "eject-filter-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test Tests/Web/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
