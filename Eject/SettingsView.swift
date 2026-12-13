@@ -18,7 +18,7 @@ struct SettingsView: View {
                         }
                     }
                 } footer: {
-                    Text("Choose where Eject opens on a fresh launch.")
+                    Text("Choose where Eject starts. You can also press and hold the app icon for shortcuts.")
                 }
                 Section {
                     NavigationLink {
@@ -46,7 +46,7 @@ struct SettingsView: View {
                     }
                     .disabled(workspace.isClearing || cleared)
                 } footer: {
-                    Text("Sign-ins and website data stay in Eject’s local browser. Clearing them signs you out of both sites here. Safari keeps its own sessions.")
+                    Text("Clearing website data signs you out of both sites in Eject. Your Safari sessions stay signed in.")
                 }
             }
             .navigationTitle("Settings")
@@ -81,17 +81,18 @@ struct SafariGuide: View {
 
 private struct SafariInstructions: View {
     @State private var openFailed = false
+    @State private var copied: Site?
 
     var body: some View {
         List {
             Section {
                 Label("In Settings, go to Apps → Safari → Extensions → Eject. On iOS 17, Safari is directly under Settings.", systemImage: "1.circle.fill")
-                Label("Turn on Eject and allow access to YouTube and Instagram.", systemImage: "2.circle.fill")
+                Label("Turn on Eject. Set each YouTube and Instagram entry to Allow, including m.youtube.com.", systemImage: "2.circle.fill")
                 Label("Visit the sites in Safari and reload any open tabs. Sign in there as usual.", systemImage: "3.circle.fill")
             } footer: {
                 Text("Your Safari login stays in Safari. The filters run there whenever you visit either website with the extension enabled.")
             }
-            #if compiler(>=6.2)
+            #if compiler(>=6.3)
             if #available(iOS 26.2, *), let id = Bundle.main.bundleIdentifier {
                 Button("Open extension settings") {
                     Task {
@@ -103,10 +104,24 @@ private struct SafariInstructions: View {
                 if openFailed { Text("Open Settings manually and follow the steps above.") }
             }
             #endif
-            Section("Website addresses") {
+            Section {
                 ForEach(Site.allCases) { site in
-                    Text(site.host).textSelection(.enabled)
+                    Button {
+                        UIPasteboard.general.string = site.home.absoluteString
+                        copied = site
+                    } label: {
+                        HStack {
+                            Text(site.host).foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: copied == site ? "checkmark" : "doc.on.doc")
+                        }
+                    }
+                    .accessibilityLabel(copied == site ? "Copied \(site.host)" : "Copy \(site.host)")
                 }
+            } header: {
+                Text("Copy a website address")
+            } footer: {
+                Text("Paste the address in Safari to avoid opening the official app.")
             }
         }
         .navigationTitle("Use in Safari")

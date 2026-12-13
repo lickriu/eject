@@ -84,7 +84,7 @@ private struct ServiceCard: View {
                         Text(site.title).font(.title.bold()).tracking(-0.8)
                         Text(youtube ? "Shorts hidden" : "Reels hidden")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.primary.opacity(dark ? 0.72 : 0.64))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
