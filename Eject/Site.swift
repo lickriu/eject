@@ -46,33 +46,23 @@ enum Destination: String, CaseIterable, Identifiable {
     case home, youtube, subscriptions, library, instagram, messages, explore
 
     var id: Self { self }
-    var title: String {
-        switch self {
-        case .home: "Eject"
-        case .youtube: "YouTube"
-        case .instagram: "Instagram"
-        case .subscriptions: "Subscriptions"
-        case .library: "Library"
-        case .messages: "Messages"
-        case .explore: "Explore"
-        }
-    }
-
-    var site: Site? {
-        switch self {
-        case .home: nil
-        case .youtube, .subscriptions, .library: .youtube
-        case .instagram, .messages, .explore: .instagram
-        }
-    }
-
+    var title: String { details.title }
+    var symbol: String { details.symbol }
+    var site: Site? { details.site }
     var address: URL? {
+        guard let site, let path = details.path else { return nil }
+        return URL(string: path, relativeTo: site.home)?.absoluteURL
+    }
+
+    private var details: (title: String, symbol: String, site: Site?, path: String?) {
         switch self {
-        case .home, .youtube, .instagram: nil
-        case .subscriptions: Site.youtube.home.appending(path: "feed/subscriptions")
-        case .library: Site.youtube.home.appending(path: "feed/you")
-        case .messages: Site.instagram.home.appending(path: "direct/inbox/")
-        case .explore: Site.instagram.home.appending(path: "explore/")
+        case .home: ("Eject", "eject.fill", nil, nil)
+        case .youtube: (Site.youtube.title, "play.rectangle", .youtube, nil)
+        case .subscriptions: ("Subscriptions", "rectangle.stack", .youtube, "feed/subscriptions")
+        case .library: ("Library", "play.square.stack", .youtube, "feed/you")
+        case .instagram: (Site.instagram.title, "camera", .instagram, nil)
+        case .messages: ("Messages", "paperplane", .instagram, "direct/inbox/")
+        case .explore: ("Explore", "safari", .instagram, "explore/")
         }
     }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var workspace: Workspace
-    @Binding var sheet: EjectApp.Panel?
+    @Binding var sheet: EjectRoot.Panel?
 
     var body: some View {
         ScrollView {
@@ -151,20 +151,6 @@ struct ServiceMark: View {
             .padding(2)
             .foregroundStyle(LinearGradient(colors: [.indigo, .purple, .pink, .orange, .yellow],
                                             startPoint: .topTrailing, endPoint: .bottomLeading))
-        }
-    }
-}
-
-extension Destination {
-    var symbol: String {
-        switch self {
-        case .home: "eject.fill"
-        case .youtube: "play.rectangle"
-        case .instagram: "camera"
-        case .subscriptions: "rectangle.stack"
-        case .library: "play.square.stack"
-        case .messages: "paperplane"
-        case .explore: "safari"
         }
     }
 }

@@ -11,6 +11,7 @@
 		104C21EF240888599624642E /* LinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C81D3F226EA03348F73564 /* LinkTests.swift */; };
 		1050454299928B0BDB879E80 /* BrowserSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C5F5EAEFD8414A62A71B38 /* BrowserSession.swift */; };
 		237E0C22AF1EA4DA085C2218 /* instagram.js in Resources */ = {isa = PBXBuildFile; fileRef = FAF027E2C5BBF886B652E55B /* instagram.js */; };
+		23CC8E45A1489E33A4FF2349 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */; };
 		33057F9F647D0AA28AA29DFA /* youtube.js in Resources */ = {isa = PBXBuildFile; fileRef = FDBA33FC2BDC5E392B428E19 /* youtube.js */; };
 		3BF4A5A03A587A0C80C984FF /* instagram.js in Resources */ = {isa = PBXBuildFile; fileRef = FAF027E2C5BBF886B652E55B /* instagram.js */; };
 		5AEB1C807FC7DB1A134223AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA7F92724F9238A43BC0316 /* HomeView.swift */; };
@@ -29,6 +30,7 @@
 		D945FF18BD3AC2811671DAC5 /* EjectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4388DA8192CE85FC9D70DD35 /* EjectApp.swift */; };
 		EB54A9881111DE4121DC6ED0 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D180847FBBDF8F9C98E46DA /* manifest.json */; };
 		ED25253F550CA1A9AC4EBBE6 /* EjectSafari.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FC8CDF9F64967EED3885AD70 /* EjectSafari.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F5DB9E8B2A16D501B44EDE3C /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0FC87F50F8649DFFAFC4DB /* QuickActions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -81,7 +83,9 @@
 		93C81D3F226EA03348F73564 /* LinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkTests.swift; sourceTree = "<group>"; };
 		ADAF4A20C162A949195743E1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B2910C0F832A08E5299A8155 /* FilteredPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilteredPage.swift; sourceTree = "<group>"; };
+		BF0FC87F50F8649DFFAFC4DB /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
 		D95A3F8BC1A3AE6FF87EF539 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutTests.swift; sourceTree = "<group>"; };
 		EA441DCC2A325C93E7C3CEDE /* icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon.png; sourceTree = "<group>"; };
 		FAF027E2C5BBF886B652E55B /* instagram.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = instagram.js; sourceTree = "<group>"; };
 		FC8CDF9F64967EED3885AD70 /* EjectSafari.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = EjectSafari.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -134,6 +138,7 @@
 			children = (
 				93C81D3F226EA03348F73564 /* LinkTests.swift */,
 				63DF085A361A33EE07E5CD45 /* NavigationTests.swift */,
+				DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */,
 				159FC28425333C49A4908A95 /* WebViewTests.swift */,
 			);
 			path = iOS;
@@ -151,6 +156,7 @@
 				ADAF4A20C162A949195743E1 /* Info.plist */,
 				1B9D5BC3C92C60B0F5B95202 /* LinkView.swift */,
 				28E199B5F227175060A4E86E /* PageRoute.swift */,
+				BF0FC87F50F8649DFFAFC4DB /* QuickActions.swift */,
 				5B4FB0FB624B67B71B42FDE1 /* SettingsView.swift */,
 				878E387D43C1B13370223AC2 /* Site.swift */,
 				73C1D43577B5DDF520A76315 /* Workspace.swift */,
@@ -304,6 +310,7 @@
 				5AEB1C807FC7DB1A134223AC /* HomeView.swift in Sources */,
 				D90040F1A0A2EBC08D8B6D4B /* LinkView.swift in Sources */,
 				AC5CC069E1C898B4083907CA /* PageRoute.swift in Sources */,
+				F5DB9E8B2A16D501B44EDE3C /* QuickActions.swift in Sources */,
 				7FDA2F843033541FBAC38A04 /* SettingsView.swift in Sources */,
 				B51DD6A7C21EB5631F0E3164 /* Site.swift in Sources */,
 				AF07B688F1F15E7E8CAF9565 /* Workspace.swift in Sources */,
@@ -324,6 +331,7 @@
 			files = (
 				104C21EF240888599624642E /* LinkTests.swift in Sources */,
 				78412E33BBE015C495AC1736 /* NavigationTests.swift in Sources */,
+				23CC8E45A1489E33A4FF2349 /* ShortcutTests.swift in Sources */,
 				833DC98294EF5E00B9834B54 /* WebViewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

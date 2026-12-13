@@ -5,7 +5,7 @@ import WebKit
 struct BrowserView: View {
     @EnvironmentObject private var workspace: Workspace
     @ObservedObject var session: BrowserSession
-    @Binding var sheet: EjectApp.Panel?
+    @Binding var sheet: EjectRoot.Panel?
 
     private var isSite: Bool { Site.matching(session.address) == session.site }
 
