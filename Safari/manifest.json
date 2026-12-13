@@ -7,12 +7,12 @@
   "content_scripts": [
     {
       "matches": ["https://youtube.com/*", "https://www.youtube.com/*", "https://m.youtube.com/*"],
-      "js": ["youtube.js"],
+      "js": ["youtube.user.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://instagram.com/*", "https://www.instagram.com/*", "https://m.instagram.com/*"],
-      "js": ["instagram.js"],
+      "js": ["instagram.user.js"],
       "run_at": "document_start"
     }
   ]

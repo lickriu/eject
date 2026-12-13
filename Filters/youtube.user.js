@@ -1,3 +1,14 @@
+// ==UserScript==
+// @name         Eject · Hide YouTube Shorts
+// @namespace    com.rickliu.eject
+// @version      1.0
+// @match        https://youtube.com/*
+// @match        https://www.youtube.com/*
+// @match        https://m.youtube.com/*
+// @run-at       document-start
+// @inject-into  content
+// @grant        none
+// ==/UserScript==
 (() => {
   'use strict';
 

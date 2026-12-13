@@ -3,7 +3,7 @@ import WebKit
 @MainActor
 enum FilteredPage {
     static func make(for site: Site) throws -> WKWebView {
-        guard let script = Bundle.main.url(forResource: site.rawValue, withExtension: "js")
+        guard let script = Bundle.main.url(forResource: site.rawValue + ".user", withExtension: "js")
         else { throw CocoaError(.fileNoSuchFile) }
 
         let configuration = WKWebViewConfiguration()

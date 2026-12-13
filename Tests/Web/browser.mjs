@@ -23,7 +23,7 @@ export async function withPage(t, url, body) {
   });
   const { hostname } = new URL(url);
   const filter = hostname.split('.').at(-2);
-  await page.addInitScript({ path: fileURLToPath(new URL(`../../Filters/${filter}.js`, import.meta.url)) });
+  await page.addInitScript({ path: fileURLToPath(new URL(`../../Filters/${filter}.user.js`, import.meta.url)) });
   await page.route('**/*', route => {
     const request = route.request();
     if (request.isNavigationRequest() && new URL(request.url()).hostname === hostname) {

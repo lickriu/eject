@@ -10,15 +10,15 @@
 		002E03DBC8296123A8854B25 /* FilteredPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2910C0F832A08E5299A8155 /* FilteredPage.swift */; };
 		104C21EF240888599624642E /* LinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C81D3F226EA03348F73564 /* LinkTests.swift */; };
 		1050454299928B0BDB879E80 /* BrowserSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C5F5EAEFD8414A62A71B38 /* BrowserSession.swift */; };
-		237E0C22AF1EA4DA085C2218 /* instagram.js in Resources */ = {isa = PBXBuildFile; fileRef = FAF027E2C5BBF886B652E55B /* instagram.js */; };
 		23CC8E45A1489E33A4FF2349 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */; };
-		33057F9F647D0AA28AA29DFA /* youtube.js in Resources */ = {isa = PBXBuildFile; fileRef = FDBA33FC2BDC5E392B428E19 /* youtube.js */; };
-		3BF4A5A03A587A0C80C984FF /* instagram.js in Resources */ = {isa = PBXBuildFile; fileRef = FAF027E2C5BBF886B652E55B /* instagram.js */; };
+		349A242F0613B730489A4996 /* youtube.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */; };
+		3DCDBF558F67EABF98EC488E /* instagram.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 66C7495DED3ACE34559D8ADD /* instagram.user.js */; };
+		5230FAFB279C02161FD34182 /* instagram.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 66C7495DED3ACE34559D8ADD /* instagram.user.js */; };
 		5AEB1C807FC7DB1A134223AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA7F92724F9238A43BC0316 /* HomeView.swift */; };
 		78412E33BBE015C495AC1736 /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DF085A361A33EE07E5CD45 /* NavigationTests.swift */; };
 		7FDA2F843033541FBAC38A04 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B4FB0FB624B67B71B42FDE1 /* SettingsView.swift */; };
 		833DC98294EF5E00B9834B54 /* WebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 159FC28425333C49A4908A95 /* WebViewTests.swift */; };
-		9080A79CE5CCE57900D5A220 /* youtube.js in Resources */ = {isa = PBXBuildFile; fileRef = FDBA33FC2BDC5E392B428E19 /* youtube.js */; };
+		92AC992CAEFDB8572417B73D /* youtube.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */; };
 		AC5CC069E1C898B4083907CA /* PageRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E199B5F227175060A4E86E /* PageRoute.swift */; };
 		AF07B688F1F15E7E8CAF9565 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C1D43577B5DDF520A76315 /* Workspace.swift */; };
 		B4523951CA75051EB6081CC9 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 088C414249757EE62E426A30 /* BrowserView.swift */; };
@@ -76,8 +76,10 @@
 		5B4FB0FB624B67B71B42FDE1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		600647846589D106E0786EE9 /* EjectTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EjectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		63DF085A361A33EE07E5CD45 /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>"; };
+		66C7495DED3ACE34559D8ADD /* instagram.user.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = instagram.user.js; sourceTree = "<group>"; };
 		6FDD37DE64324954EDA53D34 /* Eject.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Eject.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		73C1D43577B5DDF520A76315 /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
+		7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = youtube.user.js; sourceTree = "<group>"; };
 		878E387D43C1B13370223AC2 /* Site.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Site.swift; sourceTree = "<group>"; };
 		8C322017C291C0B72C45871D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		93C81D3F226EA03348F73564 /* LinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkTests.swift; sourceTree = "<group>"; };
@@ -87,18 +89,16 @@
 		D95A3F8BC1A3AE6FF87EF539 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutTests.swift; sourceTree = "<group>"; };
 		EA441DCC2A325C93E7C3CEDE /* icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon.png; sourceTree = "<group>"; };
-		FAF027E2C5BBF886B652E55B /* instagram.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = instagram.js; sourceTree = "<group>"; };
 		FC8CDF9F64967EED3885AD70 /* EjectSafari.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = EjectSafari.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCA7F92724F9238A43BC0316 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		FDBA33FC2BDC5E392B428E19 /* youtube.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = youtube.js; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		3410D37804DE107F34F2FEC3 /* Filters */ = {
 			isa = PBXGroup;
 			children = (
-				FAF027E2C5BBF886B652E55B /* instagram.js */,
-				FDBA33FC2BDC5E392B428E19 /* youtube.js */,
+				66C7495DED3ACE34559D8ADD /* instagram.user.js */,
+				7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */,
 			);
 			path = Filters;
 			sourceTree = "<group>";
@@ -280,8 +280,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C71BC3C4B0C69DD074530FB4 /* Assets.xcassets in Resources */,
-				3BF4A5A03A587A0C80C984FF /* instagram.js in Resources */,
-				9080A79CE5CCE57900D5A220 /* youtube.js in Resources */,
+				5230FAFB279C02161FD34182 /* instagram.user.js in Resources */,
+				349A242F0613B730489A4996 /* youtube.user.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -290,9 +290,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				C07D326182802A2AA4323422 /* icon.png in Resources */,
-				237E0C22AF1EA4DA085C2218 /* instagram.js in Resources */,
+				3DCDBF558F67EABF98EC488E /* instagram.user.js in Resources */,
 				EB54A9881111DE4121DC6ED0 /* manifest.json in Resources */,
-				33057F9F647D0AA28AA29DFA /* youtube.js in Resources */,
+				92AC992CAEFDB8572417B73D /* youtube.user.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -467,7 +467,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -579,7 +579,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};

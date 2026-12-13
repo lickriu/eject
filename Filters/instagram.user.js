@@ -1,3 +1,14 @@
+// ==UserScript==
+// @name         Eject · Hide Instagram Reels
+// @namespace    com.rickliu.eject
+// @version      1.0
+// @match        https://instagram.com/*
+// @match        https://www.instagram.com/*
+// @match        https://m.instagram.com/*
+// @run-at       document-start
+// @inject-into  content
+// @grant        none
+// ==/UserScript==
 (() => {
   'use strict';
 
