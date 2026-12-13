@@ -22,11 +22,15 @@
     {
         "trigger": {
             "url-filter": ".*",
-            "if-domain": ["instagram.com", "www.instagram.com", "m.instagram.com"]
+            "if-top-url": [
+                "^https://www\\.instagram\\.com/(explore/?)?([?#].*)?$",
+                "^https://m\\.instagram\\.com/(explore/?)?([?#].*)?$",
+                "^https://instagram\\.com/(explore/?)?([?#].*)?$"
+            ]
         },
         "action": {
             "type": "css-display-none",
-            "selector": "article:has(a:is([href*='/reel/'], [href*='/reels/']) :is(time, video, img)), a:is([href*='/reel/'], [href*='/reels/']):has(svg:is([aria-label='Clip' i], [aria-label='Reel' i]))"
+            "selector": "article:not([role='dialog'] *, [aria-modal='true'] *):has(a:is([href*='/reel/'], [href*='/reels/']) :is(time, video, img)), a:is([href*='/reel/'], [href*='/reels/']):not([role='dialog'] *, [aria-modal='true'] *):has(svg:is([aria-label='Clip' i], [aria-label='Reel' i]))"
         }
     }
 ]

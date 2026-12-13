@@ -25,18 +25,26 @@ final class WebViewTests: XCTestCase {
             <article id="photo"><a href="/p/ABC/"><img></a><a href="/reel/ABC/">Caption</a></article>
             <a id="dm" href="/reel/ABC/">Shared clip</a>
             <a id="dmPlural" href="/reels/ABC/">Another shared clip</a>
+            <div role="dialog"><article id="overlay"><a href="/reel/ABC/"><time>Now</time></a></article></div>
             <a id="inbox" href="/direct/inbox/">Direct</a>
             <button id="continue">Continue</button><button id="other">Try another way</button>
             """
-        for site in Site.allCases {
+        let tabs = ["feed", "profileFeed", "feedQuery", "tab"]
+        for (address, expected) in [
+            ("https://www.instagram.com/", tabs + ["clip"]),
+            ("https://instagram.com/explore/?q=travel", tabs + ["clip"]),
+            ("https://www.instagram.com/direct/inbox/", tabs),
+            ("https://www.instagram.com/reel/ABC/", tabs),
+            ("https://m.instagram.com/stories/user/", tabs),
+            ("https://m.youtube.com/", [])
+        ] {
             let page = WKWebView(frame: .zero, configuration: config)
-            await load(html, on: page, site: site)
+            await load(html, on: page, baseURL: try XCTUnwrap(URL(string: address)))
             let hidden = try await page.evaluateJavaScript("""
                 Array.from(document.querySelectorAll('[id]')).filter(el =>
                     getComputedStyle(el).display === 'none').map(el => el.id)
             """)
-            XCTAssertEqual(hidden as? [String], site == .instagram
-                           ? ["feed", "profileFeed", "feedQuery", "tab", "clip"] : [], site.title)
+            XCTAssertEqual(hidden as? [String], expected, address)
         }
     }
 
@@ -47,7 +55,7 @@ final class WebViewTests: XCTestCase {
         ] {
             let page = try FilteredPage.make(for: site)
             let html = "<!doctype html><body>\(card)<a href='/' id='home'>Home</a>"
-            await load(html, on: page, site: site)
+            await load(html, on: page, baseURL: site.home)
             let visible = try await page.evaluateJavaScript("""
                 Array.from(document.querySelectorAll('[id]')).filter(el =>
                     getComputedStyle(el).display !== 'none').map(el => el.id)
@@ -58,7 +66,7 @@ final class WebViewTests: XCTestCase {
 
     func testBackAfterWebContentTerminationNeverExposesAnUnloadedPage() async throws {
         let session = try BrowserSession(site: .youtube)
-        await load("<body>Watch</body>", on: session.page, site: .youtube)
+        await load("<body>Watch</body>", on: session.page, baseURL: Site.youtube.home)
         session.webViewWebContentProcessDidTerminate(session.page)
         XCTAssertNotNil(session.failure)
         session.back()
@@ -70,12 +78,12 @@ final class WebViewTests: XCTestCase {
         XCTAssertNotNil(session.failure, "A failed retry cannot restore the terminated page")
     }
 
-    private func load(_ html: String, on page: WKWebView, site: Site) async {
+    private func load(_ html: String, on page: WKWebView, baseURL: URL) async {
         let loaded = expectation(description: "Document ready")
         let observation = page.publisher(for: \.isLoading)
             .drop(while: { !$0 }).first(where: { !$0 })
             .sink { _ in loaded.fulfill() }
-        page.loadHTMLString(html, baseURL: site.home)
+        page.loadHTMLString(html, baseURL: baseURL)
         await fulfillment(of: [loaded], timeout: 6)
         observation.cancel()
     }
