@@ -145,3 +145,22 @@ test('a viewer cannot advance to a second Reel using a route change', async t =>
   await page.evaluate(() => history.pushState(null, '', '/reels/Another/'));
   assert.equal(new URL(page.url()).pathname, '/reels/Another/');
 });
+
+test('a share token resolves to the real clip before viewer containment starts', async t => {
+  const page = await withPage(t, site + '/share/reel/Token/', player);
+  await page.evaluate(() => history.replaceState(null, '', '/reel/Canonical/'));
+  await page.evaluate(() => history.replaceState(null, '', '/reel/Other/'));
+  await page.waitForURL(site + '/reel/Canonical/', { timeout: 2000 });
+});
+
+test('a DM viewer stops Next taps, and closing it restores ordinary controls', async t => {
+  const page = await withPage(t, site + '/direct/t/123/', player +
+    '<button id="next" aria-label="Next">Next</button>');
+  const next = () => page.locator('#next').evaluate(button =>
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+  assert.equal(await next(), false);
+  await page.locator('video').evaluate(video => video.remove());
+  assert.equal(await next(), true);
+  await page.evaluate(() => history.pushState(null, '', '/explore/'));
+  assert.equal(await swipe(page, '#overlay', -80), false);
+});

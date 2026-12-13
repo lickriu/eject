@@ -15,8 +15,8 @@
   const instagram = /^(?:(?:www|m)\.)?instagram\.com$/;
   if (window !== window.top || !instagram.test(location.hostname)) return;
 
-  const feed = /^\/(?:(?!stories\/|p\/|direct\/)([\w.]+)\/)?reels?\/?$/i;
-  const clip = /^\/(?:(?!stories\/|p\/|direct\/)[\w.]+\/)?reels?\/[\w-]+\/?$/i;
+  const feed = /^\/(?:(?!stories\/|p\/|direct\/|share\/)([\w.]+)\/)?reels?\/?$/i;
+  const clip = /^\/(?:(?!stories\/|p\/|direct\/|share\/)[\w.]+\/)?reels?\/[\w-]+\/?$/i;
   const direct = /^\/direct(?:\/|$)/;
   const style = new CSSStyleSheet();
   // A caption can mention a clip. Look for the card's media or timestamp
@@ -47,7 +47,7 @@
     anchor.toggleAttribute('data-eject-clip', local && clip.test(anchor.pathname));
   }
 
-  let lastPath, sharedClip, timer;
+  let lastPath, sharedClip, timer, gestures;
 
   // Older WebKit lacks navigation events. Only watch for source-only
   // transitions while a shared clip is actually open and visible.
@@ -76,6 +76,12 @@
     }
     sharedClip = id ? { id, href: location.href } : null;
     watchClip();
+    gestures?.abort();
+    gestures = null;
+    if (id || direct.test(path)) {
+      gestures = new AbortController();
+      protectViewer(gestures.signal);
+    }
     document.documentElement.dataset.ejectView = id ? 'clip'
       : direct.test(path) || path.startsWith('/stories/') ? 'shared' : 'browse';
   }
@@ -86,7 +92,7 @@
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     if (node.matches(candidate)) mark(node);
-    node.querySelectorAll(candidate).forEach(mark);
+    if (node.firstElementChild) node.querySelectorAll(candidate).forEach(mark);
   }
   const observer = new MutationObserver(records => {
     if (!document.documentElement) return;
@@ -141,39 +147,52 @@
     return true;
   }
 
-  let start, blocked;
-  window.addEventListener('touchstart', event => {
-    blocked = false;
-    start = event.touches.length === 1 && inViewer(event.target) ? event.touches[0] : null;
-  }, { capture: true, passive: true });
+  // Avoid non-passive touch listeners on ordinary feeds. Route changes
+  // abort the whole set so no gesture state leaks into the next view.
+  function protectViewer(signal) {
+    let start, blocked;
+    window.addEventListener('touchstart', event => {
+      blocked = false;
+      start = event.touches.length === 1 && inViewer(event.target) ? event.touches[0] : null;
+    }, { signal, capture: true, passive: true });
 
-  window.addEventListener('touchmove', event => {
-    if (!start || event.touches.length !== 1) return;
-    const point = event.touches[0];
-    if (start.clientY - point.clientY <= Math.abs(point.clientX - start.clientX)) return;
-    blocked = true;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, { capture: true, passive: false });
-
-  window.addEventListener('touchend', event => {
-    if (blocked) {
+    window.addEventListener('touchmove', event => {
+      if (!start || event.touches.length !== 1) return;
+      const point = event.touches[0];
+      if (start.clientY - point.clientY <= Math.abs(point.clientX - start.clientX)) return;
+      blocked = true;
       event.preventDefault();
       event.stopImmediatePropagation();
-    }
-    start = null;
-    blocked = false;
-  }, { capture: true, passive: false });
+    }, { signal, capture: true, passive: false });
 
-  window.addEventListener('wheel', event => {
-    if (event.deltaY <= 0 || event.ctrlKey || !inViewer(event.target)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, { capture: true, passive: false });
+    window.addEventListener('touchend', event => {
+      if (blocked) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      start = null;
+      blocked = false;
+    }, { signal, capture: true, passive: false });
 
-  window.addEventListener('keydown', event => {
-    if (!['PageDown', 'ArrowDown', 'End'].includes(event.key) || !inViewer(event.target)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, true);
+    window.addEventListener('wheel', event => {
+      if (event.deltaY <= 0 || event.ctrlKey || !inViewer(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { signal, capture: true, passive: false });
+
+    window.addEventListener('keydown', event => {
+      if (!['PageDown', 'ArrowDown', 'End'].includes(event.key) || !inViewer(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { signal, capture: true });
+
+    window.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest('button, [role="button"]');
+      if (!button || !button.matches('[aria-label="Next" i], :has(svg[aria-label="Next" i])')) return;
+      if (!inViewer(button)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { signal, capture: true });
+  }
 })();
