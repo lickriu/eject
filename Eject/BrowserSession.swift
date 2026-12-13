@@ -19,6 +19,8 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var outsideLink: OutsideLink?
     var onSwitch: ((SiteLink) -> Void)?
     private var retryAddress: URL
+    private var canRestorePreviousDocument = false
+    var backAvailable: Bool { canGoBack || (failure != nil && canRestorePreviousDocument) }
 
     init(site: Site) throws {
         self.site = site
@@ -44,12 +46,10 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func back() {
-        if failure != nil, page.url != nil {
+        if failure != nil && canRestorePreviousDocument {
             failure = nil
         } else if canGoBack {
             page.goBack()
-        } else {
-            visit(site.home)
         }
     }
 
@@ -88,14 +88,14 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
                  withError error: Error) {
-        showError(error)
+        showError(error, previousDocumentIntact: page.url != nil)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         showError(error)
     }
 
-    private func showError(_ error: Error) {
+    private func showError(_ error: Error, previousDocumentIntact: Bool = false) {
         let detail = error as NSError
         if detail.domain == NSURLErrorDomain && detail.code == NSURLErrorCancelled { return }
         // WebKit signals a policy hand-off (for instance, opening Safari) as 102.
@@ -104,11 +104,13 @@ final class BrowserSession: NSObject, ObservableObject, WKNavigationDelegate {
            PageRoute(failed, in: site) == .inside {
             retryAddress = failed
         }
+        canRestorePreviousDocument = previousDocumentIntact
         failure = detail.localizedDescription
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         retryAddress = address
+        canRestorePreviousDocument = false
         failure = "iOS closed this page to free up memory."
     }
 }
