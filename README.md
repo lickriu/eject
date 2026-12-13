@@ -22,15 +22,19 @@ Eject works on iOS 17 or later. It uses SwiftUI and WebKit with no third-party r
 
 An unsigned IPA needs signing before installation. Xcode builds and signs from source. [Apple explains Personal Team limits](https://developer.apple.com/help/account/basics/about-your-developer-account), including the seven-day provisioning period. If you use a free team, you may need to run the project again to renew the install.
 
-## Sign in to Instagram with a passkey
+## Sign in to Instagram
 
-1. In Eject, choose **Settings → Use Instagram passkeys**. From an Instagram page, you can also tap **… → Passkeys & sign-in help → Use Instagram passkeys**.
-2. On your iPhone, open **Settings → Apps → Safari → Extensions → Eject — Content Blocker** and turn on **Allow Extension**. On iOS 17, skip **Apps**. This is separate from the **Eject** web extension.
-3. Return to Eject and sign in to Instagram from the beginning. At Instagram’s passkey prompt, tap **Continue** and follow the iPhone prompt. Stay in this view to browse. **Done** returns to the launcher.
+Instagram, Messages, Explore and pasted links open in Eject’s own browser, even if a previous version remembered a Safari preference. Eject keeps the normal Reels filter active there.
 
-[Apple’s in-app Safari view supports website passkeys](https://developer.apple.com/forums/thread/771848). It keeps website data separate from Eject’s standard view and the Safari app. Instagram, Messages, Explore, shortcuts and pasted Instagram links will use this view until you choose **Settings → Turn off passkey mode**. Switching modes doesn’t transfer or erase a login.
+If the password screen and passkey prompt send you back and forth, choose **… → Passkeys & sign-in help → Try desktop sign-in**. This starts a fresh login in the same tab. Tap **Log in** on Instagram’s page. If your accounts are linked, Instagram may offer **Log in with Facebook**. If Instagram asks you to approve a request, verify that it is yours on an already signed-in device and return without reloading. After verification, choose **Return to mobile Instagram**. Meta controls the available options and may still require a passkey.
 
-The content blocker hides the Reels tab and some feed cards in this view and in Safari. It can’t stop swiping from one shared clip to another or intercept every in-page route. If the blocker is off, Eject offers setup before each visit and lets you explicitly open once without filtering. For the full filter with passkeys, use the Safari app with the web extension below.
+### Optional Safari view for passkeys
+
+1. For this visit only, choose **Eject → Settings → Open Instagram in Safari view**. This action is also available in Instagram’s sign-in help.
+2. For Reels filtering, open **iPhone Settings → Apps → Safari → Extensions → Eject — Content Blocker** and turn on **Allow Extension**. On iOS 17, skip **Apps**. This is separate from the **Eject** web extension.
+3. Return to Eject and sign in to Instagram in Apple’s Safari view. **Done** takes you back to Eject. The Safari view has its own website data and signing in there does not sign you into Eject’s main browser.
+
+[Apple’s Safari view supports website passkeys](https://developer.apple.com/forums/thread/771848). Its content blocker hides the Reels tab and some feed cards in that view and in Safari. It can’t stop swiping between shared clips or intercept every in-page route. See [the passkey investigation](docs/instagram-passkeys.md) for the limits of Eject’s current signing permissions.
 
 ## Use the filters in Safari
 
@@ -50,7 +54,7 @@ You can also run the two filter files using the independently maintained [Usersc
 
 ## What stays local
 
-Eject stores your start page and Instagram mode in app preferences. WebKit and Safari Services manage cookies and local site storage on your device. **Clear website data** clears both views inside Eject, including external links. It leaves the Safari app alone. The filters make no network requests of their own. The websites still receive normal web traffic and process your account activity.
+Eject stores your start page in app preferences. WebKit and Safari Services manage cookies and local site storage on your device. **Clear website data** clears both views inside Eject, including external links. It leaves the Safari app alone. The filters make no network requests of their own. The websites still receive normal web traffic and process your account activity.
 
 ## Limits
 
@@ -86,4 +90,4 @@ npm test
 
 The fixtures cover mixed feeds, recycled cards, profile and channel tabs, shared links, history, viewer controls and ordinary DM scrolling. The native tests load the packaged scripts in WKWebView and cover navigation, shortcut destinations and recovery after WebKit terminates a tab.
 
-During development, signed-out live checks on an iPhone 16 Pro simulator running iOS 18.6 covered both sites, YouTube search and playback, a pasted Shorts URL, sign-in screens, site switching, start-page persistence, local data clearing and the Safari extension. In passkey mode, simulator checks covered the Reels tab with the blocker off and on, the Instagram login form, the Messages shortcut and a language preference across relaunch. Actual passkey authentication, signed-in feeds, private messages, physical-device behavior and the optional third-party Userscripts installation still need real-account verification.
+During development, signed-out live checks on an iPhone 16 Pro simulator running iOS 18.6 covered both sites, YouTube search and playback, a pasted Shorts URL, sign-in screens, site switching, start-page persistence, local data clearing and the Safari extension. Additional checks covered the Safari view with the blocker off and on, an upgrade from the previous passkey setting, opening Messages in Eject, switching to desktop sign-in, reaching Facebook’s login form and returning to the filtered mobile page. Actual passkey authentication, signed-in feeds, private messages, physical-device behavior and the optional third-party Userscripts installation still need real-account verification.
