@@ -8,12 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		002E03DBC8296123A8854B25 /* FilteredPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2910C0F832A08E5299A8155 /* FilteredPage.swift */; };
+		0826B0F06268E7C24683B884 /* EjectReels.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 68483142F023677AE135A747 /* EjectReels.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		104C21EF240888599624642E /* LinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C81D3F226EA03348F73564 /* LinkTests.swift */; };
 		1050454299928B0BDB879E80 /* BrowserSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C5F5EAEFD8414A62A71B38 /* BrowserSession.swift */; };
 		23CC8E45A1489E33A4FF2349 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA66EDA734BE5B87E50B906 /* ShortcutTests.swift */; };
 		349A242F0613B730489A4996 /* youtube.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */; };
 		3DCDBF558F67EABF98EC488E /* instagram.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 66C7495DED3ACE34559D8ADD /* instagram.user.js */; };
 		5230FAFB279C02161FD34182 /* instagram.user.js in Resources */ = {isa = PBXBuildFile; fileRef = 66C7495DED3ACE34559D8ADD /* instagram.user.js */; };
+		56379384E72A99F6A8B52878 /* reels.json in Resources */ = {isa = PBXBuildFile; fileRef = 4A3DCC058DC8B670893FB2F0 /* reels.json */; };
 		5AEB1C807FC7DB1A134223AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA7F92724F9238A43BC0316 /* HomeView.swift */; };
 		78412E33BBE015C495AC1736 /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DF085A361A33EE07E5CD45 /* NavigationTests.swift */; };
 		7FDA2F843033541FBAC38A04 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B4FB0FB624B67B71B42FDE1 /* SettingsView.swift */; };
@@ -29,6 +31,7 @@
 		C71BC3C4B0C69DD074530FB4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D95A3F8BC1A3AE6FF87EF539 /* Assets.xcassets */; };
 		D90040F1A0A2EBC08D8B6D4B /* LinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B9D5BC3C92C60B0F5B95202 /* LinkView.swift */; };
 		D945FF18BD3AC2811671DAC5 /* EjectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4388DA8192CE85FC9D70DD35 /* EjectApp.swift */; };
+		D97BF9E3F35C1EBDAE721D59 /* ContentBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA5F4A5BB27BFE15C2B44 /* ContentBlocker.swift */; };
 		EB54A9881111DE4121DC6ED0 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D180847FBBDF8F9C98E46DA /* manifest.json */; };
 		ED25253F550CA1A9AC4EBBE6 /* EjectSafari.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FC8CDF9F64967EED3885AD70 /* EjectSafari.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F5DB9E8B2A16D501B44EDE3C /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0FC87F50F8649DFFAFC4DB /* QuickActions.swift */; };
@@ -41,6 +44,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 2BC21EF2725AD6FEC6FA9816;
 			remoteInfo = Eject;
+		};
+		79B35DEFFB61AC24CFBDADD0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2CD2577418F0B5A18E411460 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B4412D29E788DEDED5618FC4;
+			remoteInfo = EjectReels;
 		};
 		9ED4A27485FBE662ECFAB9E8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -58,6 +68,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				0826B0F06268E7C24683B884 /* EjectReels.appex in Embed Foundation Extensions */,
 				ED25253F550CA1A9AC4EBBE6 /* EjectSafari.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -66,6 +77,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		001AA5F4A5BB27BFE15C2B44 /* ContentBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentBlocker.swift; sourceTree = "<group>"; };
 		01C5F5EAEFD8414A62A71B38 /* BrowserSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSession.swift; sourceTree = "<group>"; };
 		088C414249757EE62E426A30 /* BrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserView.swift; sourceTree = "<group>"; };
 		159FC28425333C49A4908A95 /* WebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewTests.swift; sourceTree = "<group>"; };
@@ -75,16 +87,19 @@
 		28E199B5F227175060A4E86E /* PageRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageRoute.swift; sourceTree = "<group>"; };
 		3445F52D6CA66700A6D3F8B9 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		4388DA8192CE85FC9D70DD35 /* EjectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EjectApp.swift; sourceTree = "<group>"; };
+		4A3DCC058DC8B670893FB2F0 /* reels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = reels.json; sourceTree = "<group>"; };
 		5B4FB0FB624B67B71B42FDE1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		600647846589D106E0786EE9 /* EjectTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EjectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		63DF085A361A33EE07E5CD45 /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>"; };
 		66C7495DED3ACE34559D8ADD /* instagram.user.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = instagram.user.js; sourceTree = "<group>"; };
+		68483142F023677AE135A747 /* EjectReels.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = EjectReels.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FDD37DE64324954EDA53D34 /* Eject.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Eject.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		73C1D43577B5DDF520A76315 /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
 		7B69DEB6BE5423DA446FCBF0 /* youtube.user.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = youtube.user.js; sourceTree = "<group>"; };
 		878E387D43C1B13370223AC2 /* Site.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Site.swift; sourceTree = "<group>"; };
 		8C322017C291C0B72C45871D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		93C81D3F226EA03348F73564 /* LinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkTests.swift; sourceTree = "<group>"; };
+		9C6C96FAFECAA6335D1D7877 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		ADAF4A20C162A949195743E1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B2910C0F832A08E5299A8155 /* FilteredPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilteredPage.swift; sourceTree = "<group>"; };
 		BF0FC87F50F8649DFFAFC4DB /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
@@ -129,6 +144,7 @@
 			children = (
 				E568BB99A9C28FB74C81EE5D /* Eject */,
 				3410D37804DE107F34F2FEC3 /* Filters */,
+				DCE818865B93383595D770A5 /* ReelsBlocker */,
 				9F52D5642CAB1403C577F688 /* Safari */,
 				744470B2F35935A2B7D84602 /* Tests */,
 				E8CF4B09245FE8EF6A367C51 /* Products */,
@@ -144,6 +160,16 @@
 				159FC28425333C49A4908A95 /* WebViewTests.swift */,
 			);
 			path = iOS;
+			sourceTree = "<group>";
+		};
+		DCE818865B93383595D770A5 /* ReelsBlocker */ = {
+			isa = PBXGroup;
+			children = (
+				001AA5F4A5BB27BFE15C2B44 /* ContentBlocker.swift */,
+				9C6C96FAFECAA6335D1D7877 /* Info.plist */,
+				4A3DCC058DC8B670893FB2F0 /* reels.json */,
+			);
+			path = ReelsBlocker;
 			sourceTree = "<group>";
 		};
 		E568BB99A9C28FB74C81EE5D /* Eject */ = {
@@ -171,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				6FDD37DE64324954EDA53D34 /* Eject.app */,
+				68483142F023677AE135A747 /* EjectReels.appex */,
 				FC8CDF9F64967EED3885AD70 /* EjectSafari.appex */,
 				600647846589D106E0786EE9 /* EjectTests.xctest */,
 			);
@@ -209,6 +236,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				146B09497A24BB3B11B49F99 /* PBXTargetDependency */,
 				467C57B77BFCFD25C7744E05 /* PBXTargetDependency */,
 			);
 			name = Eject;
@@ -236,6 +264,24 @@
 			productReference = 600647846589D106E0786EE9 /* EjectTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		B4412D29E788DEDED5618FC4 /* EjectReels */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 86D1530F646AF54F3445C78D /* Build configuration list for PBXNativeTarget "EjectReels" */;
+			buildPhases = (
+				AC124E4C605997542818246D /* Sources */,
+				29B65BAD2735FC82B7D489DD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EjectReels;
+			packageProductDependencies = (
+			);
+			productName = EjectReels;
+			productReference = 68483142F023677AE135A747 /* EjectReels.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -252,6 +298,9 @@
 						ProvisioningStyle = Automatic;
 					};
 					5C66EF0AEFBCDDA5757EBC5A = {
+						ProvisioningStyle = Automatic;
+					};
+					B4412D29E788DEDED5618FC4 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -272,6 +321,7 @@
 			targets = (
 				2BC21EF2725AD6FEC6FA9816 /* Eject */,
 				0C39F53AEA3D958EA7999B8A /* EjectSafari */,
+				B4412D29E788DEDED5618FC4 /* EjectReels */,
 				5C66EF0AEFBCDDA5757EBC5A /* EjectTests */,
 			);
 		};
@@ -286,6 +336,14 @@
 				B901A9EDB48519C4F292D3A8 /* PrivacyInfo.xcprivacy in Resources */,
 				5230FAFB279C02161FD34182 /* instagram.user.js in Resources */,
 				349A242F0613B730489A4996 /* youtube.user.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		29B65BAD2735FC82B7D489DD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56379384E72A99F6A8B52878 /* reels.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -321,6 +379,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC124E4C605997542818246D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D97BF9E3F35C1EBDAE721D59 /* ContentBlocker.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C83526A7507598FFA0027680 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -343,6 +409,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		146B09497A24BB3B11B49F99 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B4412D29E788DEDED5618FC4 /* EjectReels */;
+			targetProxy = 79B35DEFFB61AC24CFBDADD0 /* PBXContainerItemProxy */;
+		};
 		3B1C96E585A675E66E392E11 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2BC21EF2725AD6FEC6FA9816 /* Eject */;
@@ -475,6 +546,23 @@
 			};
 			name = Debug;
 		};
+		682CE271C4524F686A64595E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = ReelsBlocker/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EJECT_IDENTIFIER).reels";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		7610782B02F346163C2B001F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -587,6 +675,23 @@
 			};
 			name = Release;
 		};
+		FAC9852188E1F46031BE3475 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = ReelsBlocker/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EJECT_IDENTIFIER).reels";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -604,6 +709,15 @@
 			buildConfigurations = (
 				51627659B6C933616A9D884D /* Debug */,
 				81DBC4F2620D1D0D91834BE2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		86D1530F646AF54F3445C78D /* Build configuration list for PBXNativeTarget "EjectReels" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				682CE271C4524F686A64595E /* Debug */,
+				FAC9852188E1F46031BE3475 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

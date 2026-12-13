@@ -1,0 +1,32 @@
+[
+    {
+        "trigger": {
+            "url-filter": ".*",
+            "if-domain": ["instagram.com", "www.instagram.com", "m.instagram.com"]
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "a:is([href$='/reels/'], [href$='/reels'], [href*='/reels/?'], [href*='/reels?'], [href$='/reel/'], [href$='/reel']):not([href^='/p/'], [href^='/stories/'], [href^='/direct/'])"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": ".*",
+            "if-domain": ["instagram.com", "www.instagram.com", "m.instagram.com"]
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": ":is(a, button, [role='tab'], [role='link'], [role='button']):is([aria-label='Reels' i], :has(svg[aria-label='Reels' i]))"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": ".*",
+            "if-domain": ["instagram.com", "www.instagram.com", "m.instagram.com"]
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "article:has(a:is([href*='/reel/'], [href*='/reels/']) :is(time, video, img)), a:is([href*='/reel/'], [href*='/reels/']):has(svg:is([aria-label='Clip' i], [aria-label='Reel' i]))"
+        }
+    }
+]

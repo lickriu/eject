@@ -5,6 +5,41 @@ import XCTest
 
 @MainActor
 final class WebViewTests: XCTestCase {
+    func testPasskeyBlockerHidesReelsWithoutRemovingSignInOrSharedLinks() async throws {
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let blocker = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("EjectReels.appex")))
+        let file = try XCTUnwrap(blocker.url(forResource: "reels", withExtension: "json"))
+        let rules = try String(contentsOf: file, encoding: .utf8)
+        let compiled = try await WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "EjectReelsTest", encodedContentRuleList: rules
+        )
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(try XCTUnwrap(compiled))
+        let html = """
+            <!doctype html><body>
+            <a id="feed" href="/reels/">Reels</a>
+            <a id="profileFeed" href="/creator/reels/">Videos</a>
+            <a id="feedQuery" href="/reels/?source=nav">Videos</a>
+            <button id="tab" role="tab"><svg aria-label="Reels"></svg></button>
+            <article id="clip"><a href="/creator/reel/ABC/"><time>Today</time></a></article>
+            <article id="photo"><a href="/p/ABC/"><img></a><a href="/reel/ABC/">Caption</a></article>
+            <a id="dm" href="/reel/ABC/">Shared clip</a>
+            <a id="dmPlural" href="/reels/ABC/">Another shared clip</a>
+            <a id="inbox" href="/direct/inbox/">Direct</a>
+            <button id="continue">Continue</button><button id="other">Try another way</button>
+            """
+        for site in Site.allCases {
+            let page = WKWebView(frame: .zero, configuration: config)
+            await load(html, on: page, site: site)
+            let hidden = try await page.evaluateJavaScript("""
+                Array.from(document.querySelectorAll('[id]')).filter(el =>
+                    getComputedStyle(el).display === 'none').map(el => el.id)
+            """)
+            XCTAssertEqual(hidden as? [String], site == .instagram
+                           ? ["feed", "profileFeed", "feedQuery", "tab", "clip"] : [], site.title)
+        }
+    }
+
     func testBothFiltersRunInTheAppWithoutChangingOrdinaryLinks() async throws {
         for (site, card) in [
             (Site.youtube, "<ytm-reel-shelf-renderer id='short'>Shorts</ytm-reel-shelf-renderer>"),

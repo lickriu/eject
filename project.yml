@@ -17,6 +17,8 @@ targets:
     type: application
     platform: iOS
     dependencies:
+      - target: EjectReels
+        embed: true
       - target: EjectSafari
         embed: true
     sources:
@@ -72,6 +74,24 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+  EjectReels:
+    type: app-extension
+    platform: iOS
+    sources: [ReelsBlocker]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EJECT_IDENTIFIER).reels
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: ReelsBlocker/Info.plist
+      properties:
+        CFBundleDisplayName: Eject Reels
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlocker
   EjectTests:
     type: bundle.unit-test
     platform: iOS
