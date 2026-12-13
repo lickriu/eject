@@ -6,7 +6,6 @@ struct BrowserView: View {
     @Environment(\.colorScheme) private var scheme
     @EnvironmentObject private var workspace: Workspace
     @ObservedObject var session: BrowserSession
-    @Binding var sheet: EjectRoot.Panel?
 
     private var isSite: Bool { Site.matching(session.address) == session.site }
 
@@ -15,8 +14,9 @@ struct BrowserView: View {
             toolbar
 
             if session.site.needsSignInHelp(at: session.address) {
-                Button { sheet = .safari } label: {
-                    Label("Passkey or sign-in trouble?", systemImage: "safari")
+                Button { workspace.sheet = .safari } label: {
+                    Label(session.site == .instagram ? "Sign in with a passkey" : "Passkey or sign-in trouble?",
+                          systemImage: "person.badge.key")
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Color.eject.opacity(0.07))
@@ -93,9 +93,9 @@ struct BrowserView: View {
                         UIPasteboard.general.url = session.address
                     }
                 }
-                Button("Open a link", systemImage: "link") { sheet = .link }
-                Button("Sign-in help & Safari", systemImage: "safari") { sheet = .safari }
-                Button("Settings", systemImage: "gearshape") { sheet = .settings }
+                Button("Open a link", systemImage: "link") { workspace.sheet = .link }
+                Button("Passkeys & sign-in help", systemImage: "person.badge.key") { workspace.sheet = .safari }
+                Button("Settings", systemImage: "gearshape") { workspace.sheet = .settings }
             } label: {
                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
             }
@@ -131,6 +131,78 @@ private struct EmbeddedPage: UIViewRepresentable {
     let page: WKWebView
     func makeUIView(context: Context) -> WKWebView { page }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+struct InstagramPasskeyBrowser: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+    let address: URL
+    private enum FilterState: Equatable {
+        case checking, setup(String?), ready
+    }
+    @State private var filter: FilterState = .checking
+
+    var body: some View {
+        Group {
+            switch filter {
+            case .ready:
+                ExternalBrowser(address: address).ignoresSafeArea()
+            case .setup(let message):
+                setup(message)
+            case .checking:
+                ProgressView("Checking Reels filter…")
+            }
+        }
+        .task(id: phase) {
+            // Never replace a live sign-in page when Face ID brings us back.
+            guard phase == .active, filter != .ready else { return }
+            await checkFilter()
+        }
+    }
+
+    private func setup(_ message: String?) -> some View {
+        NavigationStack {
+            List {
+                Section {
+                    if #available(iOS 18, *) {
+                        Label("Open Settings → Apps → Safari → Extensions.", systemImage: "1.circle.fill")
+                    } else {
+                        Label("Open Settings → Safari → Extensions.", systemImage: "1.circle.fill")
+                    }
+                    Label("Turn on Eject — Content Blocker, then return here.", systemImage: "2.circle.fill")
+                    ExtensionSettingsButton(suffix: ".reels")
+                } header: {
+                    Text("Hide Reels in passkey mode")
+                } footer: {
+                    Text("This filter also hides the Reels tab in Safari. It can’t read your pages or stop swipes between clips.")
+                }
+                Section {
+                    Button("Check again") { Task { await checkFilter(manual: true) } }
+                    if let message { Text(message).font(.subheadline) }
+                    Button("Open once without filtering") { filter = .ready }
+                }
+            }
+            .navigationTitle("Instagram passkeys")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func checkFilter(manual: Bool = false) async {
+        guard let id = Bundle.main.bundleIdentifier else { return }
+        do {
+            let state = try await SFContentBlockerManager.stateOfContentBlocker(withIdentifier: id + ".reels")
+            guard !Task.isCancelled, filter != .ready else { return }
+            filter = state.isEnabled ? .ready : .setup(manual ? "The content blocker is still off." : nil)
+        } catch {
+            guard !Task.isCancelled, filter != .ready else { return }
+            filter = .setup("Couldn’t check the filter. Try turning the content blocker off and on again in Settings.")
+        }
+    }
 }
 
 private struct ExternalBrowser: UIViewControllerRepresentable {

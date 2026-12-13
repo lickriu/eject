@@ -2,6 +2,20 @@ import XCTest
 @testable import Eject
 
 final class LinkTests: XCTestCase {
+    func testPasskeyViewRedirectsOnlyTheReelsFeed() throws {
+        for (path, expected) in [
+            ("/reels/?source=link", "/"), ("/Reel", "/"),
+            ("/someone/reels/", "/someone/"), ("/reel/abc/", "/reel/abc/"),
+            ("/direct/inbox/", "/direct/inbox/"), ("/p/reels/", "/p/reels/"),
+            ("/stories/reels/", "/stories/reels/"), ("/explore/", "/explore/")
+        ] {
+            let url = try XCTUnwrap(URL(string: "https://www.instagram.com" + path))
+            XCTAssertEqual(Site.instagram.passkeyDestination(url).absoluteString,
+                           "https://www.instagram.com" + expected)
+        }
+        XCTAssertEqual(Site.instagram.passkeyDestination(Site.youtube.home), Site.instagram.home)
+    }
+
     func testSharedYouTubeLinkOpensMobilePlayerAndKeepsTime() throws {
         let link = try XCTUnwrap(SiteLink(" https://youtu.be/L3-f_8?t=85\n"))
         XCTAssertEqual(link.site, .youtube)

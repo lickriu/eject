@@ -7,6 +7,20 @@ enum Site: String, CaseIterable, Identifiable {
     var host: String { self == .youtube ? "m.youtube.com" : "www.instagram.com" }
     var home: URL { URL(string: "https://\(host)/")! }
 
+    // The Safari view can't run the script that redirects a pasted Reels feed.
+    func passkeyDestination(_ url: URL?) -> URL {
+        guard let url, Site.matching(url) == self else { return home }
+        let parts = url.pathComponents.dropFirst()
+        guard self == .instagram, let last = parts.last?.lowercased(),
+              last == "reels" || last == "reel" else { return url }
+        if parts.count == 1 { return home }
+        if parts.count == 2, let user = parts.first,
+           !["direct", "stories", "share", "p"].contains(user.lowercased()) {
+            return home.appendingPathComponent(user, isDirectory: true)
+        }
+        return url
+    }
+
     func needsSignInHelp(at url: URL) -> Bool {
         if self == .youtube { return url.host == "accounts.google.com" }
         guard Site.matching(url) == .instagram else { return false }

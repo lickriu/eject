@@ -14,44 +14,39 @@ struct EjectRoot: View {
     @StateObject private var workspace = Workspace()
     @AppStorage("startPage") private var startPage: Destination = .home
     @State private var started = false
-    @State private var sheet: Panel?
-
-    enum Panel: String, Identifiable {
-        case settings, link, safari
-        var id: Self { self }
-    }
 
     var body: some View {
-        Group {
+        ZStack {
             if let session = workspace.active {
-                BrowserView(session: session, sheet: $sheet)
+                BrowserView(session: session)
                     .id(session.site)
             } else {
-                HomeView(sheet: $sheet)
+                HomeView()
             }
         }
         .onChange(of: actions.pending, initial: true) { _, action in
             guard !started || action != nil else { return }
             started = true
             actions.pending = nil
-            sheet = nil
             workspace.select(action ?? startPage)
         }
         .onOpenURL { url in
             guard let destination = Destination(shortcut: url) else { return }
             started = true
-            sheet = nil
             workspace.select(destination)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             workspace.releaseInactivePages()
         }
-        .sheet(item: $sheet) { panel in
+        .sheet(item: $workspace.sheet, onDismiss: workspace.sheetDidDismiss) { panel in
             switch panel {
             case .settings: SettingsView(startPage: $startPage)
             case .link: LinkView()
             case .safari: SafariGuide(site: workspace.active?.site)
             }
+        }
+        .fullScreenCover(item: $workspace.instagramPage) { link in
+            InstagramPasskeyBrowser(address: link.url)
         }
         .environmentObject(workspace)
         .tint(.eject)

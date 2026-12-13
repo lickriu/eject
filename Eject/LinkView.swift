@@ -38,7 +38,6 @@ struct LinkView: View {
 
     private func open() {
         guard let link else { return }
-        dismiss()
         workspace.open(link)
     }
 }

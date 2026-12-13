@@ -20,6 +20,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Choose where Eject starts. You can also press and hold the app icon for shortcuts.")
                 }
+                InstagramPasskeySection()
                 Section {
                     NavigationLink {
                         SafariInstructions()
@@ -27,7 +28,7 @@ struct SettingsView: View {
                         Label("Use in Safari", systemImage: "safari")
                     }
                 } footer: {
-                    Text("Use the same filters with your Safari logins. Use Safari if Instagram or Google requires a passkey.")
+                    Text("Use the full filters with your Safari logins, including Google passkeys.")
                 }
                 Section("How it works") {
                     Text("Eject hides Shorts and Reels on the mobile websites. A clip someone sends you can still open on its own.")
@@ -46,7 +47,7 @@ struct SettingsView: View {
                     }
                     .disabled(workspace.isClearing || cleared)
                 } footer: {
-                    Text("Clearing website data signs you out of both sites in Eject. Your Safari sessions stay signed in.")
+                    Text("Clears all sites opened inside Eject, including passkey mode and external links. Your logins in the Safari app stay separate.")
                 }
             }
             .navigationTitle("Settings")
@@ -67,6 +68,30 @@ struct SettingsView: View {
     }
 }
 
+private struct InstagramPasskeySection: View {
+    @EnvironmentObject private var workspace: Workspace
+
+    var body: some View {
+        Section {
+            if workspace.usesInstagramPasskeys {
+                Button("Turn off passkey mode") { workspace.setInstagramPasskeys(false) }
+            } else {
+                Button("Use Instagram passkeys", systemImage: "person.badge.key") {
+                    workspace.setInstagramPasskeys(true)
+                }
+            }
+        } header: {
+            Text("Instagram")
+        } footer: {
+            if workspace.usesInstagramPasskeys {
+                Text("Instagram opens in Apple’s Safari view inside Eject. Turning this off returns to the standard view and its separate login.")
+            } else {
+                Text("Start a new sign-in in Apple’s Safari view inside Eject. Instagram will keep opening there. The content blocker hides the Reels tab but can’t stop swipes between clips.")
+            }
+        }
+    }
+}
+
 struct SafariGuide: View {
     let site: Site?
     @Environment(\.dismiss) private var dismiss
@@ -82,15 +107,15 @@ struct SafariGuide: View {
 
 private struct SafariInstructions: View {
     var site: Site? = nil
-    @State private var openFailed = false
     @State private var copied: Site?
 
     var body: some View {
         List {
+            if site == .instagram { InstagramPasskeySection() }
             if let site {
-                Section("Sign in to \(site.title)") {
-                    Text("If you see “Try another way”, choose a verification method you already set up to stay in Eject.")
-                    Text("Passkey required? Enable the Safari extension below, then sign in again in Safari. You’ll keep browsing there with the same filters.")
+                Section("Other sign-in options") {
+                    Text("To keep the standard view, choose “Try another way” on the sign-in page and use a method you already set up.")
+                    Text("You can also sign in with a passkey in the Safari app. Enable the extension below to keep the full filters there.")
                     Button {
                         UIPasteboard.general.string = site.home.absoluteString
                         copied = site
@@ -107,18 +132,7 @@ private struct SafariInstructions: View {
             } footer: {
                 Text("Your Safari login stays in Safari. The filters run there whenever you visit either website with the extension enabled.")
             }
-            #if compiler(>=6.3)
-            if #available(iOS 26.2, *), let id = Bundle.main.bundleIdentifier {
-                Button("Open extension settings") {
-                    Task {
-                        do {
-                            try await SFSafariSettings.openExtensionsSettings(forIdentifiers: [id + ".safari"])
-                        } catch { openFailed = true }
-                    }
-                }
-                if openFailed { Text("Open Settings manually and follow the steps above.") }
-            }
-            #endif
+            ExtensionSettingsButton(suffix: ".safari")
             if site == nil {
                 Section {
                     ForEach(Site.allCases) { site in
@@ -143,5 +157,27 @@ private struct SafariInstructions: View {
         }
         .navigationTitle(site == nil ? "Use in Safari" : "Sign-in help")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ExtensionSettingsButton: View {
+    let suffix: String
+    @State private var openFailed = false
+
+    var body: some View {
+        #if compiler(>=6.3)
+        if #available(iOS 26.2, *), let id = Bundle.main.bundleIdentifier {
+            Button("Open extension settings") {
+                Task {
+                    do {
+                        try await SFSafariSettings.openExtensionsSettings(forIdentifiers: [id + suffix])
+                    } catch { openFailed = true }
+                }
+            }
+            if openFailed { Text("Open Settings manually and follow the steps above.") }
+        }
+        #else
+        EmptyView()
+        #endif
     }
 }

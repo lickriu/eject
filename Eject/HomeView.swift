@@ -2,7 +2,6 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var workspace: Workspace
-    @Binding var sheet: EjectRoot.Panel?
 
     var body: some View {
         ScrollView {
@@ -16,7 +15,7 @@ struct HomeView: View {
                         .font(.largeTitle.bold())
                         .tracking(-1.4)
                     Spacer()
-                    Button { sheet = .settings } label: {
+                    Button { workspace.sheet = .settings } label: {
                         Image(systemName: "gearshape")
                             .font(.title3.weight(.medium))
                             .frame(width: 44, height: 44)
@@ -31,7 +30,7 @@ struct HomeView: View {
                 ServiceCard(site: .instagram, destination: .instagram,
                             shortcuts: [.messages, .explore])
 
-                Button { sheet = .link } label: {
+                Button { workspace.sheet = .link } label: {
                     Label("Open a link", systemImage: "link")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 22)
@@ -82,7 +81,7 @@ private struct ServiceCard: View {
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(site.title).font(.title.bold()).tracking(-0.8)
-                        Text(youtube ? "Shorts hidden" : "Reels hidden")
+                        Text(youtube ? "Shorts hidden" : workspace.usesInstagramPasskeys ? "Passkey mode" : "Reels hidden")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.primary.opacity(dark ? 0.72 : 0.64))
                     }
