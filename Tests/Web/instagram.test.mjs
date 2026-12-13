@@ -118,3 +118,12 @@ test('guards trackpad and keyboard advances while leaving form controls usable',
   });
   assert.deepEqual(results, [false, false, true]);
 });
+
+test('an ordinary video with a Reel mentioned in its caption stays visible', async t => {
+  const page = await withPage(t, site + '/', `
+    <article id="video"><a href="/p/Cat/"><video></video></a>
+      <span>See also <a href="/reel/Dog/">this clip</a></span>
+    </article>
+    <article id="reel"><a href="/reel/Dog/"><video></video></a></article>`);
+  await check(page, ['reel'], ['video']);
+});

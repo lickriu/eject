@@ -90,3 +90,17 @@ test('a history update alone redirects once and Back returns to the original vid
   await page.goBack();
   assert.equal(page.url(), original);
 });
+
+test('a mixed shelf keeps playlists, posts and videos with absolute links', async t => {
+  const page = await withPage(t, mobile + '/', `
+    <grid-shelf-view-model>
+      <ytm-shorts-lockup-view-model>Clip</ytm-shorts-lockup-view-model>
+      <ytm-rich-item-renderer><a href="https://m.youtube.com/watch?v=game">Movie</a></ytm-rich-item-renderer>
+    </grid-shelf-view-model>
+    <ytm-rich-section-renderer>
+      <ytm-shorts-lockup-view-model>Clip</ytm-shorts-lockup-view-model>
+      <a href="/playlist?list=PL1">Playlist</a>
+      <ytm-post-renderer>Community</ytm-post-renderer>
+    </ytm-rich-section-renderer>`);
+  assert.equal(await visibleText(page), 'Movie Playlist Community');
+});

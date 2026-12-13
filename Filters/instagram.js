@@ -18,8 +18,7 @@
     ),
     html[data-eject-view="browse"] :is(
       a[data-eject-clip]:not(article a),
-      article:has(a[data-eject-clip] :is(time, img, video)),
-      article:has(video):has(a[data-eject-clip]):not(:has(a[href*="/p/"] time)),
+      article:has(a[data-eject-clip] :is(time, img, video), video + a[data-eject-clip]),
       a:has(svg:is([aria-label="Clip" i], [aria-label="Reel" i])),
       [role="link"]:has(svg:is([aria-label="Clip" i], [aria-label="Reel" i]))
     ),

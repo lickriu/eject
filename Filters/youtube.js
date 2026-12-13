@@ -50,7 +50,10 @@
     /* Collapse dedicated shelves, never the entire search or subscription list. */
     ${shelf}, ${lockup},
     :is(ytm-rich-section-renderer, ytd-rich-section-renderer, grid-shelf-view-model,
-        ytm-rich-shelf-renderer, ytd-rich-shelf-renderer):has(${shelf}, ${lockup}):not(:has(a[href^="/watch"])),
+        ytm-rich-shelf-renderer, ytd-rich-shelf-renderer):has(${shelf}, ${lockup}):not(:has(
+      a[href*="/watch"], a[href*="/playlist"], a[href*="/live/"], a[href*="youtu.be/"],
+      ytm-post-renderer, ytd-post-renderer, ytm-backstage-post-renderer, ytd-backstage-post-renderer
+    )),
 
     /* A post or video description can itself contain a shared Shorts link. */
     :is(ytm-rich-item-renderer, ytd-rich-item-renderer,
