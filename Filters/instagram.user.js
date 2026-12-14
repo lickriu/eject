@@ -56,7 +56,7 @@
     anchor.toggleAttribute('data-eject-clip', local && clip.test(anchor.pathname));
   }
 
-  let lastPath, sharedClip, timer, gestures, checkPlayer;
+  let lastPath, sharedClip, timer, gestures, viewer;
 
   // Older WebKit lacks navigation events. Only watch for source-only
   // transitions while a shared clip is actually open and visible.
@@ -86,11 +86,11 @@
     sharedClip = id ? { id, href: location.href } : null;
     watchClip();
     gestures?.abort();
-    gestures = null;
+    gestures = viewer = null;
     const standalone = !!id || share.test(path);
     if (standalone || direct.test(path)) {
       gestures = new AbortController();
-      protectViewer(gestures.signal, standalone);
+      viewer = protectViewer(gestures.signal, standalone);
     }
     document.documentElement.dataset.ejectView = standalone ? 'clip'
       : direct.test(path) || path.startsWith('/stories/') ? 'shared' : 'browse';
@@ -101,13 +101,16 @@
   const candidate = 'a[href*="reel" i], a[data-eject-clip], a[data-eject-feed]';
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (checkPlayer && (node.tagName === 'VIDEO' || node.querySelector('video'))) checkPlayer();
+    if (viewer && (node.tagName === 'VIDEO' || (node.firstElementChild && node.querySelector('video')))) {
+      viewer.schedule();
+    }
     if (node.matches(candidate)) mark(node);
     if (node.firstElementChild) node.querySelectorAll(candidate).forEach(mark);
   }
   const observer = new MutationObserver(records => {
     if (!document.documentElement) return;
     updateRoute();
+    viewer?.releaseDetached();
     for (const record of records) {
       if (record.type === 'attributes') {
         if (record.target.matches(candidate)) mark(record.target);
@@ -152,7 +155,8 @@
           const style = getComputedStyle(el);
           if (vertical(style)) { pager = el; break; }
           if (scrollable(el, style)) {
-            if (!standalone && !el.matches(modal) && style.position !== 'fixed') break;
+            if (!standalone && !el.closest(modal) &&
+                (style.position !== 'fixed' || el.matches('[role="log"], [role="grid"]'))) break;
             pager = el;
             break;
           }
@@ -202,17 +206,16 @@
       return player;
     }
 
-    checkPlayer = () => {
+    function schedule() {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; refresh(); });
-    };
-    checkPlayer();
+    }
+    schedule();
     signal.addEventListener('abort', () => {
       cancelAnimationFrame(frame);
-      checkPlayer = null;
       release();
     });
     window.addEventListener('play', event => {
-      if (event.target instanceof HTMLVideoElement) checkPlayer();
+      if (event.target instanceof HTMLVideoElement) schedule();
     }, capture);
 
     function inViewer(target) {
@@ -279,5 +282,12 @@
       const name = button.getAttribute('aria-label') || button.querySelector('svg')?.getAttribute('aria-label');
       if (/^(next|previous)( reel)?$/i.test(name) && inViewer(button)) stop(event);
     }, capture);
+
+    return {
+      schedule,
+      releaseDetached() {
+        if (player && (!player.video.isConnected || !player.layer.contains(player.video))) release();
+      },
+    };
   }
 })();

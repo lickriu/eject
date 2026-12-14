@@ -6,7 +6,8 @@ Eject is a small iOS browser for YouTube and Instagram. It hides Shorts and Reel
 
 - Open either site, or jump straight to Messages, Explore, Subscriptions or Library.
 - Tap the domain to switch sites. The pink eject button returns to the launcher. Eject keeps your place in each site while memory permits.
-- Choose **Open a link** to paste a YouTube, youtu.be or Instagram address. A shared Short opens in the regular YouTube player. Instagram allows the shared clip while limiting swipes to the next one.
+- Choose **Open a link** to paste a YouTube, youtu.be or Instagram address. A shared Short opens in the regular YouTube player.
+- In Instagram messages, open a shared Reel to watch just that clip. Eject blocks swipes in both directions and keeps comments scrollable. Close the viewer to open a different message.
 - Press and hold the Eject icon for quick actions. **Settings → Start page** changes where a fresh launch takes you.
 
 Eject works on iOS 17 or later. It uses SwiftUI and WebKit with no third-party runtime packages, API keys, analytics, subscriptions or Eject account.
@@ -89,5 +90,7 @@ npm test
 ```
 
 The fixtures cover mixed feeds, recycled cards, profile and channel tabs, shared links, history, viewer controls and ordinary DM scrolling. The native tests load the packaged scripts in WKWebView and cover navigation, shortcut destinations and recovery after WebKit terminates a tab.
+
+An iPhone simulator check used a local conversation in Eject’s WebKit view. With the filter inactive, an upward swipe moved to the next video. With the filter active, swipes in both directions kept the shared video in view. Comments and the conversation still scrolled, and a second message opened after closing the first.
 
 During development, signed-out live checks on an iPhone 16 Pro simulator running iOS 18.6 covered both sites, YouTube search and playback, a pasted Shorts URL, sign-in screens, site switching, start-page persistence, local data clearing and the Safari extension. Additional checks covered the Safari view with the blocker off and on, an upgrade from the previous passkey setting, opening Messages in Eject, switching to desktop sign-in, reaching Facebook’s login form and returning to the filtered mobile page. Actual passkey authentication, signed-in feeds, private messages, physical-device behavior and the optional third-party Userscripts installation still need real-account verification.

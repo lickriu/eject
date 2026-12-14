@@ -268,3 +268,28 @@ test('pointer drags cannot load a new clip and a cancelled gesture leaves taps u
   });
   assert.deepEqual(delivered, [false, false, true, true]);
 });
+
+test('a plain scrolling player under a modal still locks, then releases when the video is removed', async t => {
+  const page = await withPage(t, site + '/direct/t/7/', `
+    <div role="dialog" style="position:fixed;inset:0">
+      <section id="list" style="height:100%;overflow-y:auto">
+        <video style="width:100%;height:90vh"></video>
+        <div style="height:110vh">More</div>
+      </section>
+    </div>`);
+  assert.equal(await swipe(page, '#list', -90), true);
+  assert.equal(await page.locator('#list').evaluate(el => getComputedStyle(el).overflowY), 'hidden');
+  await page.locator('video').evaluate(el => el.remove());
+  assert.equal(await page.locator('#list').evaluate(el => getComputedStyle(el).overflowY), 'auto');
+  assert.equal(await swipe(page, '#list', -90), false);
+});
+
+test('a fixed ordinary chat can scroll past an inline attachment', async t => {
+  const page = await withPage(t, site + '/direct/t/7/', `
+    <section id="thread" role="log" style="position:fixed;inset:0;overflow-y:auto">
+      <video style="width:80%;height:90vh"></video>
+      <div style="height:200vh">History</div>
+    </section>`);
+  assert.equal(await swipe(page, '#thread', 100), false);
+  assert.equal(await page.locator('#thread').evaluate(el => getComputedStyle(el).overflowY), 'auto');
+});
