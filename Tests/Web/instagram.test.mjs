@@ -72,13 +72,13 @@ async function swipe(page, selector, deltaY) {
   }, deltaY);
 }
 
-test('shared clip plays, upward gestures are contained and comments can scroll', async t => {
+test('shared clip plays, vertical gestures are contained and comments can scroll', async t => {
   const page = await withPage(t, site + '/reels/AbC-1/?igsh=abc', player + `
     <article id="shared"><a href="/reels/AbC-1/"><time>Shared</time></a></article>
     <button id="next"><svg aria-label="Next"></svg></button>`);
   await check(page, ['next'], ['shared', 'comments']);
   assert.equal(await swipe(page, '#overlay', -80), true);
-  assert.equal(await swipe(page, '#overlay', 80), false);
+  assert.equal(await swipe(page, '#overlay', 80), true);
   assert.equal(await swipe(page, '#comments', -80), false);
   assert.equal(await swipe(page, '#input', -80), false);
   await page.evaluate(() => history.pushState({}, '', '/reel/AbC-1/'));
@@ -90,7 +90,7 @@ test('DMs keep shared links and scroll normally outside the full-screen viewer',
     '<a id="message" href="/reel/Abc/"><svg aria-label="Reels"></svg>Shared Reel</a>');
   await check(page, ['tab', 'icon'], ['message']);
   assert.equal(await swipe(page, '#overlay', -80), true);
-  assert.equal(await swipe(page, '#overlay', 80), false);
+  assert.equal(await swipe(page, '#overlay', 80), true);
   await page.locator('video').evaluate(video => { video.style.height = '120px'; });
   assert.equal(await swipe(page, '#overlay', -80), false);
   await page.evaluate(() => {
@@ -163,4 +163,108 @@ test('a DM viewer stops Next taps, and closing it restores ordinary controls', a
   assert.equal(await next(), true);
   await page.evaluate(() => history.pushState(null, '', '/explore/'));
   assert.equal(await swipe(page, '#overlay', -80), false);
+});
+
+const reelPager = `
+  <style>
+    body { margin: 0; }
+    #pager { position: fixed; inset: 0; scroll-snap-type: y mandatory; overflow-y: auto; }
+    #pager article { height: 100vh; scroll-snap-align: start; position: relative; }
+    #pager video { width: 100%; height: 100%; pointer-events: none; }
+    #glass { position: absolute; inset: 0; }
+  </style>
+  <div id="pager" role="dialog">
+    <article id="sent"><video></video><div id="glass"></div></article>
+    <article id="more"><video></video></article>
+  </div>`;
+
+test('a DM Reel stays on the sent video when the pager scrolls without changing URL', async t => {
+  const page = await withPage(t, site + '/direct/t/123/', reelPager);
+  const visible = await page.evaluate(async () => {
+    const pager = document.querySelector('#pager');
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame();
+    await frame();
+    pager.scrollTop += pager.clientHeight;
+    await frame();
+    await frame();
+    return document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('article')?.id;
+  });
+  assert.equal(visible, 'sent');
+});
+
+test('a DM Reel accepts no swipes through a transparent control layer', async t => {
+  const page = await withPage(t, site + '/direct/t/123/', reelPager);
+  assert.equal(await swipe(page, '#glass', -75), true);
+  assert.equal(await swipe(page, '#glass', 75), true);
+});
+
+test('closing a DM player releases the chat and the next attachment can start in the middle', async t => {
+  const page = await withPage(t, site + '/direct/t/123/', '<div id="chat">Conversation</div>' + reelPager);
+  await page.locator('#pager').evaluate(node => node.remove());
+  assert.equal(await swipe(page, '#chat', -120), false);
+  await page.evaluate(html => {
+    document.body.insertAdjacentHTML('beforeend', html);
+    const pager = document.querySelector('#pager');
+    pager.scrollTop = pager.clientHeight;
+  }, reelPager);
+  assert.equal(await swipe(page, '#more', 80), true);
+  const visible = await page.evaluate(async () => {
+    document.querySelector('#pager').scrollTop = 0;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('article').id;
+  });
+  assert.equal(visible, 'more');
+  await page.evaluate(() => history.pushState({}, '', '/explore/'));
+  assert.equal(await page.locator('#pager').evaluate(el => getComputedStyle(el).overflowY), 'auto');
+});
+
+test('shared tokens, narrow players and nested comments keep their own scroll boundaries', async t => {
+  const page = await withPage(t, site + '/share/reel/token/', reelPager.replace('width: 100%; height: 100%', 'width: 60%; height: 60%; margin: 20vh 20%'));
+  await page.locator('#glass').evaluate(el => {
+    el.innerHTML = '<section id="comments" style="height:90px;overflow-y:auto"><p style="height:800px">Read more</p></section><input id="seek" type="range">';
+  });
+  assert.equal(await swipe(page, '#glass', 80), true);
+  assert.equal(await swipe(page, '#comments', -80), false);
+  assert.equal(await swipe(page, '#seek', 80), false);
+  assert.equal(await page.locator('#comments').evaluate(el => (el.scrollTop = 65, el.scrollTop)), 65);
+});
+
+test('neither previous nor next works by trackpad, arrow key or tap in a DM viewer', async t => {
+  const page = await withPage(t, site + '/direct/t/12/', reelPager);
+  const allowed = await page.locator('#glass').evaluate(el => {
+    const opts = { bubbles: true, cancelable: true };
+    const click = label => {
+      const button = document.createElement('button');
+      button.setAttribute('aria-label', label);
+      el.append(button);
+      return button.dispatchEvent(new MouseEvent('click', opts));
+    };
+    return [
+      ...[-120, 120].map(deltaY => el.dispatchEvent(new WheelEvent('wheel', { ...opts, deltaY }))),
+      ...['ArrowUp', 'ArrowDown', 'PageUp', 'Home', 'End', 'Escape'].map(key =>
+        el.dispatchEvent(new KeyboardEvent('keydown', { ...opts, key }))),
+      ...['Previous', 'Next reel', 'Close', 'Play'].map(click)
+    ];
+  });
+  assert.deepEqual(allowed, [false, false, false, false, false, false, false, true, false, false, true, true]);
+});
+
+test('pointer drags cannot load a new clip and a cancelled gesture leaves taps usable', async t => {
+  const page = await withPage(t, site + '/direct/t/42/', reelPager);
+  const delivered = await page.locator('#glass').evaluate(target => {
+    const fire = (type, x, y) => target.dispatchEvent(new PointerEvent('pointer' + type, {
+      pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true,
+    }));
+    fire('down', 110, 200);
+    const up = fire('move', 110, 120);
+    const reverse = fire('move', 110, 220);
+    fire('cancel', 110, 200);
+    const tap = fire('down', 110, 200) && fire('up', 110, 200);
+    fire('down', 110, 200);
+    const scrub = fire('move', 200, 202) && fire('up', 210, 202);
+    return [up, reverse, tap, scrub];
+  });
+  assert.deepEqual(delivered, [false, false, true, true]);
 });

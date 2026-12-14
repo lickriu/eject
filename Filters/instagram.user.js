@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Eject · Hide Instagram Reels
 // @namespace    com.rickliu.eject
-// @version      1.0
+// @version      1.1
 // @match        https://instagram.com/*
 // @match        https://www.instagram.com/*
 // @match        https://m.instagram.com/*
@@ -17,6 +17,7 @@
 
   const feed = /^\/(?:(?!stories\/|p\/|direct\/|share\/)([\w.]+)\/)?reels?\/?$/i;
   const clip = /^\/(?:(?!stories\/|p\/|direct\/|share\/)[\w.]+\/)?reels?\/[\w-]+\/?$/i;
+  const share = /^\/share\/reels?\/[^/]+\/?$/i;
   const direct = /^\/direct(?:\/|$)/;
   const style = new CSSStyleSheet();
   // A caption can mention a clip. Look for the card's media or timestamp
@@ -34,9 +35,17 @@
       [role="link"]:has(svg:is([aria-label="Clip" i], [aria-label="Reel" i]))
     ),
     html[data-eject-view="clip"] :is(button, [role="button"]):is(
-      [aria-label="Next" i], :has(svg[aria-label="Next" i])
+      [aria-label="Next" i], [aria-label="Previous" i],
+      :has(svg:is([aria-label="Next" i], [aria-label="Previous" i]))
     ) {
       display: none !important;
+    }
+    [data-eject-pager] {
+      overflow-y: hidden !important;
+      scroll-behavior: auto !important;
+      scroll-snap-type: none !important;
+      overscroll-behavior-y: none !important;
+      touch-action: pan-x pinch-zoom !important;
     }
   `);
   document.adoptedStyleSheets.push(style);
@@ -47,7 +56,7 @@
     anchor.toggleAttribute('data-eject-clip', local && clip.test(anchor.pathname));
   }
 
-  let lastPath, sharedClip, timer, gestures;
+  let lastPath, sharedClip, timer, gestures, checkPlayer;
 
   // Older WebKit lacks navigation events. Only watch for source-only
   // transitions while a shared clip is actually open and visible.
@@ -78,11 +87,12 @@
     watchClip();
     gestures?.abort();
     gestures = null;
-    if (id || direct.test(path)) {
+    const standalone = !!id || share.test(path);
+    if (standalone || direct.test(path)) {
       gestures = new AbortController();
-      protectViewer(gestures.signal);
+      protectViewer(gestures.signal, standalone);
     }
-    document.documentElement.dataset.ejectView = id ? 'clip'
+    document.documentElement.dataset.ejectView = standalone ? 'clip'
       : direct.test(path) || path.startsWith('/stories/') ? 'shared' : 'browse';
   }
 
@@ -91,6 +101,7 @@
   const candidate = 'a[href*="reel" i], a[data-eject-clip], a[data-eject-feed]';
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (checkPlayer && (node.tagName === 'VIDEO' || node.querySelector('video'))) checkPlayer();
     if (node.matches(candidate)) mark(node);
     if (node.firstElementChild) node.querySelectorAll(candidate).forEach(mark);
   }
@@ -115,84 +126,158 @@
   if (window.navigation) navigation.addEventListener('currententrychange', updateRoute);
   else document.addEventListener('visibilitychange', watchClip);
 
-  // Instagram also opens clips over a DM without changing the URL.
-  // Inspect only the stack at the viewport center, never the whole thread.
-  function hasVideoOverlay() {
-    const stack = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
-    const video = stack.find(el => el.tagName === 'VIDEO');
-    if (!video) return false;
-    const rect = video.getBoundingClientRect();
-    if (rect.width < innerWidth * 0.7 || rect.height < innerHeight * 0.7) return false;
-    for (let el = video; el && el !== document.body; el = el.parentElement) {
-      const css = getComputedStyle(el);
-      if (css.position === 'fixed' || css.scrollSnapType.startsWith('y') ||
-          el.matches('[role="dialog"], [aria-modal="true"]')) return true;
-      if (/auto|scroll/.test(css.overflowY) && el.scrollHeight > el.clientHeight) return false;
-    }
-    return false;
-  }
+  const modal = '[role="dialog"], [aria-modal="true"]';
+  const vertical = css => /^(y|both|block)\b/.test(css.scrollSnapType);
+  const scrollable = (el, css) => /auto|scroll/.test(css.overflowY) && el.scrollHeight > el.clientHeight;
 
-  function inViewer(target) {
-    if (!(target instanceof Element)) return false;
-    if (!clip.test(location.pathname) &&
-        !(direct.test(location.pathname) && hasVideoOverlay())) return false;
-    if (target.closest('input, textarea, [contenteditable="true"]')) return false;
-    // Keep nested scroll surfaces, such as the comments sheet, usable.
-    for (let el = target; el && el !== document.body; el = el.parentElement) {
-      if (el.scrollHeight <= el.clientHeight) continue;
-      const css = getComputedStyle(el);
-      if (/auto|scroll/.test(css.overflowY) && css.scrollSnapType === 'none'
-          && !el.querySelector('video')) return false;
-    }
-    return true;
-  }
-
-  // Avoid non-passive touch listeners on ordinary feeds. Route changes
-  // abort the whole set so no gesture state leaks into the next view.
-  function protectViewer(signal) {
-    let start, blocked;
-    window.addEventListener('touchstart', event => {
-      blocked = false;
-      start = event.touches.length === 1 && inViewer(event.target) ? event.touches[0] : null;
-    }, { signal, capture: true, passive: true });
-
-    window.addEventListener('touchmove', event => {
-      if (!start || event.touches.length !== 1) return;
-      const point = event.touches[0];
-      if (start.clientY - point.clientY <= Math.abs(point.clientX - start.clientX)) return;
-      blocked = true;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { signal, capture: true, passive: false });
-
-    window.addEventListener('touchend', event => {
-      if (blocked) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+  // A Reel can open in a layer over a conversation. The video itself often
+  // ignores pointer events, so look inside the centered layer, not just at hits.
+  function findPlayer(standalone) {
+    const x = innerWidth / 2, y = innerHeight / 2;
+    for (const layer of document.elementsFromPoint(x, y)) {
+      if (layer === document.body || layer === document.documentElement) break;
+      const css = getComputedStyle(layer);
+      const snap = vertical(css);
+      const overlay = layer.matches(modal) || css.position === 'fixed';
+      if (!snap && !overlay && !(standalone && scrollable(layer, css))) continue;
+      const videos = layer.tagName === 'VIDEO' ? [layer] : layer.querySelectorAll('video');
+      for (const video of videos) {
+        const rect = video.getBoundingClientRect();
+        if (rect.left > x || rect.right < x || rect.top > y || rect.bottom < y) continue;
+        if (!standalone && !snap && (rect.width < x || rect.height < y)) continue;
+        // A normal conversation can itself sit inside a fixed application shell.
+        // Never turn its message list into a locked pager.
+        let pager = null;
+        for (let el = video; el && el !== document.body; el = el.parentElement) {
+          const style = getComputedStyle(el);
+          if (vertical(style)) { pager = el; break; }
+          if (scrollable(el, style)) {
+            if (!standalone && !el.matches(modal) && style.position !== 'fixed') break;
+            pager = el;
+            break;
+          }
+          if (el === layer) return { video, layer };
+        }
+        if (pager) return { video, layer: pager, pager };
       }
-      start = null;
-      blocked = false;
-    }, { signal, capture: true, passive: false });
+    }
+    return null;
+  }
+
+  function protectViewer(signal, standalone) {
+    const capture = { signal, capture: true };
+    const cancelable = { ...capture, passive: false };
+    let player, frame, offset;
+
+    function release() {
+      if (player?.pager) {
+        player.pager.removeEventListener('scroll', pin);
+        player.pager.removeAttribute('data-eject-pager');
+      }
+      player = null;
+    }
+
+    // Overflow stops native momentum. Instagram can also set scrollTop itself.
+    // Preserve the actual starting offset, including a clip in the middle.
+    function pin() {
+      const pager = player?.pager;
+      if (pager && pager.scrollTop !== offset) pager.scrollTop = offset;
+    }
+
+    function refresh() {
+      if (player) {
+        const rect = player.video.getBoundingClientRect();
+        if (player.layer.isConnected && player.layer.contains(player.video) &&
+            rect.width && rect.height && (standalone || player.pager ||
+            (rect.width >= innerWidth / 2 && rect.height >= innerHeight / 2))) return player;
+        release();
+      }
+      player = findPlayer(standalone);
+      if (player?.pager) {
+        const { pager } = player;
+        offset = pager.scrollTop;
+        pager.setAttribute('data-eject-pager', '');
+        pager.addEventListener('scroll', pin, { passive: true });
+      }
+      return player;
+    }
+
+    checkPlayer = () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; refresh(); });
+    };
+    checkPlayer();
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame);
+      checkPlayer = null;
+      release();
+    });
+    window.addEventListener('play', event => {
+      if (event.target instanceof HTMLVideoElement) checkPlayer();
+    }, capture);
+
+    function inViewer(target) {
+      if (!(target instanceof Element) ||
+          target.closest('input, textarea, select, [contenteditable="true"], [role="slider"]')) return false;
+      const current = refresh();
+      if (!current && !standalone) return false;
+      // A nested comments sheet scrolls independently of the clip behind it.
+      for (let el = target; el && el !== document.body; el = el.parentElement) {
+        if (el === current?.layer) break;
+        const css = getComputedStyle(el);
+        if (scrollable(el, css) && !vertical(css) && !el.contains(current?.video ?? null)) return false;
+      }
+      return true;
+    }
+
+    function stop(event) {
+      if (event.cancelable) event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
+    // Capture both iOS touch events and pointer-driven custom carousels.
+    // Remember coordinates, since some engines reuse mutable Touch objects.
+    function guardDrag(prefix) {
+      let start, blocked;
+      const point = event => event.touches ? event.touches[0] ?? event.changedTouches?.[0] : event;
+      const reset = () => { start = null; blocked = false; };
+      const verticalDrag = p => start && p &&
+        Math.abs(start.y - p.clientY) > Math.max(3, Math.abs(start.x - p.clientX));
+      window.addEventListener(prefix === 'touch' ? 'touchstart' : 'pointerdown', event => {
+        reset();
+        if (event.touches?.length > 1 || event.isPrimary === false || !inViewer(event.target)) return;
+        const p = point(event);
+        if (p) start = { x: p.clientX, y: p.clientY };
+      }, { ...capture, passive: true });
+      window.addEventListener(prefix + 'move', event => {
+        if (!start) return;
+        if (event.touches?.length > 1) return reset();
+        if (blocked || verticalDrag(point(event))) {
+          blocked = true;
+          stop(event);
+        }
+      }, cancelable);
+      window.addEventListener(prefix === 'touch' ? 'touchend' : 'pointerup', event => {
+        if (blocked || verticalDrag(point(event))) stop(event);
+        reset();
+      }, cancelable);
+      window.addEventListener(prefix + 'cancel', reset, capture);
+    }
+    guardDrag('touch');
+    guardDrag('pointer');
 
     window.addEventListener('wheel', event => {
-      if (event.deltaY <= 0 || event.ctrlKey || !inViewer(event.target)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { signal, capture: true, passive: false });
-
+      if (event.deltaY && !event.ctrlKey && inViewer(event.target)) stop(event);
+    }, cancelable);
     window.addEventListener('keydown', event => {
-      if (!['PageDown', 'ArrowDown', 'End'].includes(event.key) || !inViewer(event.target)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { signal, capture: true });
-
+      if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(event.key)
+          && inViewer(event.target)) stop(event);
+    }, capture);
     window.addEventListener('click', event => {
       if (!(event.target instanceof Element)) return;
-      const button = event.target.closest('button, [role="button"]');
-      if (!button || !button.matches('[aria-label="Next" i], :has(svg[aria-label="Next" i])')) return;
-      if (!inViewer(button)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { signal, capture: true });
+      const button = event.target.closest('button, [role="button"], a');
+      if (!button) return;
+      const name = button.getAttribute('aria-label') || button.querySelector('svg')?.getAttribute('aria-label');
+      if (/^(next|previous)( reel)?$/i.test(name) && inViewer(button)) stop(event);
+    }, capture);
   }
 })();
